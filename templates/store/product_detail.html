@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ product.name }} | Nexa Store{% endblock %}
+{% block content %}
+<div class="page-container">
+    <article class="product-card">
+        {% if product.image %}
+            <img class="product-image product-detail-image" src="{{ product.image.url }}" alt="{{ product.name }}">
+        {% else %}
+            <img class="product-image product-detail-image" src="{% static 'images/no-image.png' %}" alt="تصویر موجود نیست">
+        {% endif %}
+        <h1>{{ product.name }}</h1>
+        <p class="product-category">دسته‌بندی: {{ product.category }}</p>
+        <div class="product-description">{{ product.description|linebreaks }}</div>
+        <p class="product-price">قیمت: {{ product.price }} تومان</p>
+        <p>وضعیت: {% if product.is_available %}موجود{% else %}ناموجود{% endif %}</p>
+        <a class="product-link" href="{% url 'store:products' %}">بازگشت به محصولات</a>
+    </article>
+</div>
+{% endblock %}
