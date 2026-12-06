@@ -2,7 +2,13 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.contrib.auth.models import User
 from django.contrib.auth import login, authenticate
-from .models import Product
+from .models import Product, CartItem
+from django.contrib.auth.decorators import login_required
+from django.views.decorators.http import require_POST
+from django.utils.http import url_has_allowed_host_and_scheme
+from django.urls import reverse
+from django.db.models import F
+from urllib.parse import urlencode
 
 
 def about(request):
@@ -49,6 +55,10 @@ def login_view(request):
 
         if user:
             login(request, user)
+            # فقط آدرس داخلی مجاز است؛ به سایت خارجی هدایت نمی‌کنیم.
+            next_url = request.GET.get('next', '')
+            if url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
+                return redirect(next_url)
             return redirect('store:about')
 
         messages.error(request, 'نام کاربری یا رمز عبور اشتباه است.')
@@ -65,3 +75,38 @@ def products(request):
 def product_detail(request, pk):
     product = get_object_or_404(Product, pk=pk)
     return render(request, 'store/product_detail.html', {'product': product})
+
+
+@require_POST
+def add_to_cart(request, pk):
+    # بررسی ورود در بک‌اند ضروری است؛ مخفی‌کردن دکمه کافی نیست.
+    if not request.user.is_authenticated:
+        next_url = reverse('store:product_detail', args=[pk])
+        return redirect(reverse('store:login') + '?' + urlencode({'next': next_url}))
+    product = get_object_or_404(Product, pk=pk)
+    if not product.is_available:
+        messages.error(request, 'این محصول موجود نیست.')
+        return redirect('store:product_detail', pk=pk)
+    item, created = CartItem.objects.get_or_create(user=request.user, product=product)
+    if not created:
+        # افزودن دوباره همان کالا، تعداد را بیشتر می‌کند.
+        CartItem.objects.filter(pk=item.pk).update(quantity=F('quantity') + 1)
+    messages.success(request, 'محصول به سبد خرید اضافه شد.')
+    return redirect('store:cart')
+
+
+@login_required(login_url='store:login')
+def cart(request):
+    # فقط ردیف‌های متعلق به همین کاربر خوانده می‌شوند.
+    items = CartItem.objects.filter(user=request.user).select_related('product')
+    total = sum(item.total_price for item in items)
+    return render(request, 'store/cart.html', {'items': items, 'total': total})
+
+
+@login_required(login_url='store:login')
+@require_POST
+def remove_from_cart(request, pk):
+    item = get_object_or_404(CartItem, pk=pk, user=request.user)
+    item.delete()
+    messages.success(request, 'محصول از سبد خرید حذف شد.')
+    return redirect('store:cart')

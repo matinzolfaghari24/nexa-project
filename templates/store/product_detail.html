@@ -14,6 +14,7 @@
         <div class="product-description">{{ product.description|linebreaks }}</div>
         <p class="product-price">قیمت: {{ product.price }} تومان</p>
         <p>وضعیت: {% if product.is_available %}موجود{% else %}ناموجود{% endif %}</p>
+        {% include 'store/add_to_cart.html' %}
         <a class="product-link" href="{% url 'store:products' %}">بازگشت به محصولات</a>
     </article>
 </div>

@@ -17,3 +17,21 @@ class Product(models.Model):
         verbose_name = 'محصول'
         verbose_name_plural = 'محصولات'
         ordering = ['id']
+
+
+class CartItem(models.Model):
+    # هر ردیف یعنی یک محصول در سبد یک کاربر، همراه با تعداد آن.
+    user = models.ForeignKey('auth.User', on_delete=models.CASCADE)
+    product = models.ForeignKey(Product, on_delete=models.CASCADE)
+    quantity = models.PositiveIntegerField('تعداد', default=1)
+
+    @property
+    def total_price(self):
+        return self.product.price * self.quantity
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['user', 'product'], name='unique_cart_product'),
+            models.CheckConstraint(condition=models.Q(quantity__gte=1), name='cart_quantity_positive'),
+        ]
+        ordering = ['id']

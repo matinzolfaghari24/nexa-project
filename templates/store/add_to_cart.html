@@ -1,0 +1,12 @@
+{% if product.is_available %}
+    {% if user.is_authenticated %}
+        <form class="cart-form" method="post" action="{% url 'store:add_to_cart' product.pk %}">
+            {% csrf_token %}
+            <button class="product-link" type="submit">افزودن به سبد خرید</button>
+        </form>
+    {% else %}
+        <p><a href="{% url 'store:login' %}?next={% url 'store:product_detail' product.pk %}">برای افزودن به سبد خرید وارد شوید</a></p>
+    {% endif %}
+{% else %}
+    <p>افزودن کالای ناموجود امکان‌پذیر نیست.</p>
+{% endif %}
