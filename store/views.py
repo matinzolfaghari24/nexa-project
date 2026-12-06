@@ -1,7 +1,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.contrib.auth.models import User
-from django.contrib.auth import login, authenticate
+from django.contrib.auth import login, authenticate, logout
 from .models import Product, CartItem
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
@@ -110,3 +110,11 @@ def remove_from_cart(request, pk):
     item.delete()
     messages.success(request, 'محصول از سبد خرید حذف شد.')
     return redirect('store:cart')
+
+
+@require_POST
+def logout_view(request):
+    # نشست ورود پاک می‌شود، اما حساب کاربری و سبد خرید حذف نمی‌شوند.
+    logout(request)
+    messages.success(request, 'با موفقیت از حساب کاربری خارج شدید.')
+    return redirect('store:about')

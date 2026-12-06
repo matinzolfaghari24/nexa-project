@@ -122,3 +122,43 @@ class CartTests(TestCase):
         self.client.logout()
         self.client.force_login(self.user)
         self.assertContains(self.client.get(self.cart_url), self.product.name)
+
+
+class LogoutTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username='logout-student', password='test-pass-123')
+        self.client.force_login(self.user)
+        self.url = reverse('store:logout')
+
+    def test_logout_clears_session_and_protects_cart(self):
+        product = Product.objects.create(name='محصول سبد', category='موبایل', description='تست', price=100)
+        CartItem.objects.create(user=self.user, product=product)
+        response = self.client.post(self.url, follow=True)
+        self.assertRedirects(response, reverse('store:about'))
+        self.assertContains(response, 'با موفقیت از حساب کاربری خارج شدید.')
+        self.assertNotIn('_auth_user_id', self.client.session)
+        self.assertEqual(self.client.get(reverse('store:cart')).status_code, 302)
+        self.assertTrue(User.objects.filter(pk=self.user.pk).exists())
+        self.assertTrue(CartItem.objects.filter(user=self.user).exists())
+
+    def test_get_does_not_logout(self):
+        self.assertEqual(self.client.get(self.url).status_code, 405)
+        self.assertIn('_auth_user_id', self.client.session)
+
+    def test_csrf_required_and_valid_submission(self):
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(self.user)
+        self.assertEqual(client.post(self.url).status_code, 403)
+        self.assertIn('_auth_user_id', client.session)
+        client.get(reverse('store:about'))
+        token = client.cookies['csrftoken'].value
+        self.assertRedirects(client.post(self.url, {'csrfmiddlewaretoken': token}), reverse('store:about'))
+        self.assertNotIn('_auth_user_id', client.session)
+
+    def test_menu_changes_after_logout(self):
+        response = self.client.get(reverse('store:about'))
+        self.assertContains(response, 'action="' + self.url + '"')
+        self.client.post(self.url)
+        response = self.client.get(reverse('store:about'))
+        self.assertNotContains(response, 'action="' + self.url + '"')
+        self.assertContains(response, 'href="' + reverse('store:login') + '"')
