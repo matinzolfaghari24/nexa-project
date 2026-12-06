@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>محصولات | Nexa Store</title>
+    <style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700&display=swap');
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: 'Vazirmatn', sans-serif;
+    background: #f5f5f5;
+    color: #222;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 8%;
+    background: white;
+    box-shadow: 0 2px 8px #00000010;
+}
+
+.logo {
+    font-size: 24px;
+    font-weight: bold;
+    color: #6750a4;
+    text-decoration: none;
+}
+
+nav {
+    display: flex;
+    gap: 20px;
+}
+
+nav a {
+    color: #333;
+    text-decoration: none;
+}
+
+nav a:hover {
+    color: #6750a4;
+}
+
+.about-hero {
+    padding: 65px 20px;
+    text-align: center;
+    background: #6750a4;
+    color: white;
+}
+
+.about-hero h1 {
+    font-size: 32px;
+}
+
+.about-hero p {
+    font-size: 17px;
+}
+
+.page-container {
+    max-width: 650px;
+    margin: 40px auto;
+    padding: 0 15px;
+}
+
+.page-card {
+    display: block;
+    padding: 30px;
+    background: white;
+}
+
+.page-title {
+    text-align: center;
+    margin-top: 0;
+}
+
+.page-description {
+    text-align: center;
+    color: #666;
+    margin-bottom: 25px;
+}
+
+.page-card h2 {
+    margin-top: 25px;
+}
+
+.page-card p {
+    line-height: 2;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.form-group input,
+.form-group textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: #6750a4;
+}
+
+.form-group textarea {
+    resize: vertical;
+}
+
+.form-button {
+    width: 100%;
+}
+
+.form-description {
+    text-align: center;
+    margin-top: 20px;
+}
+
+.form-description a {
+    color: #6750a4;
+    text-decoration: none;
+}
+
+.form-error {
+    color: #d32f2f;
+}
+
+.messages {
+    max-width: 650px;
+    margin: 20px auto;
+    padding: 0 15px;
+}
+
+.message-card {
+    display: block;
+    padding: 15px;
+    background: #e8f5e9;
+}
+
+.footer {
+    margin-top: 50px;
+    padding: 20px;
+    text-align: center;
+    background: #222;
+    color: white;
+}
+
+@media (max-width: 600px) {
+    .header {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    nav {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+    }
+
+    .page-card {
+        padding: 20px;
+    }
+}
+.products-container { max-width: 1000px; margin: 40px auto; padding: 0 15px; }
+.products-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.product-card { background: white; border: 1px solid #ddd; border-radius: 8px; padding: 20px; }
+.product-card h2 { font-size: 18px; }
+.product-card p { line-height: 2; }
+.product-category { color: #666; font-size: 13px; }
+.product-price { color: #6750a4; font-weight: bold; }
+.product-status { font-size: 13px; color: #444; }
+.preview-note { text-align: center; color: #666; font-size: 13px; line-height: 2; margin-top: 30px; }
+@media (max-width: 800px) { .products-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 500px) { .products-grid { grid-template-columns: 1fr; } }
+
+    </style>
+</head>
+<body>
+    <header class="header">
+        <a href="products.html" class="logo">Nexa Store</a>
+        <nav aria-label="منوی نمونه">
+            <span>درباره ما</span>
+            <a href="products.html" aria-current="page">محصولات</a>
+            <span>تماس با ما</span>
+            <span>ورود</span>
+            <span>ثبت‌نام</span>
+        </nav>
+    </header>
+    <main class="products-container">
+        <h1 class="page-title">محصولات ما</h1>
+        <p class="page-description">در این صفحه می‌توانید محصولات فروشگاه را مشاهده کنید.</p>
+        <div class="products-grid">
+            <article class="product-card">
+                <p class="product-category">لپ‌تاپ</p>
+                <h2>لپ‌تاپ ایسوس</h2>
+                <p>مناسب برای کارهای روزمره و انجام پروژه‌های دانشجویی.</p>
+                <p class="product-price">۴۲٬۵۰۰٬۰۰۰ تومان</p>
+                <p class="product-status">وضعیت: موجود</p>
+            </article>
+            <article class="product-card">
+                <p class="product-category">موبایل</p>
+                <h2>سامسونگ Galaxy A55</h2>
+                <p>گوشی با حافظه ۲۵۶ گیگابایت و صفحه‌نمایش باکیفیت.</p>
+                <p class="product-price">۲۴٬۸۰۰٬۰۰۰ تومان</p>
+                <p class="product-status">وضعیت: موجود</p>
+            </article>
+            <article class="product-card">
+                <p class="product-category">لوازم جانبی</p>
+                <h2>هدفون بی‌سیم سونی</h2>
+                <p>مناسب برای گوش دادن به موسیقی و شرکت در کلاس آنلاین.</p>
+                <p class="product-price">۱۸٬۹۰۰٬۰۰۰ تومان</p>
+                <p class="product-status">وضعیت: ناموجود</p>
+            </article>
+        </div>
+        <p class="preview-note">این صفحه فقط پیش‌نمایش است و اطلاعات و قیمت‌ها نمونه هستند.<br>در نسخه نهایی، محصولات از دیتابیس خوانده می‌شوند. سایر بخش‌های منو در این پیش‌نمایش لینک ندارند.</p>
+    </main>
+    <footer class="footer">
+        <p>© 2026 Nexa Store - تمامی حقوق محفوظ است.</p>
+    </footer>
+</body>
+</html>

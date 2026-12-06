@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}محصولات | Nexa Store{% endblock %}
+{% block content %}
+<div class="products-container">
+    <h1 class="page-title">محصولات ما</h1>
+    <p class="page-description">برای مشاهده اطلاعات بیشتر، روی جزئیات محصول کلیک کنید.</p>
+    <div class="products-grid">
+        {% for product in products %}
+        <article class="product-card">
+            {% if product.image %}
+                <img class="product-image" src="{{ product.image.url }}" alt="{{ product.name }}">
+            {% else %}
+                <img class="product-image" src="{% static 'images/no-image.png' %}" alt="تصویر موجود نیست">
+            {% endif %}
+            <p class="product-category">{{ product.category }}</p>
+            <h2>{{ product.name }}</h2>
+            <p>{{ product.description|truncatewords:15 }}</p>
+            <p class="product-price">{{ product.price }} تومان</p>
+            <p>{% if product.is_available %}موجود{% else %}ناموجود{% endif %}</p>
+            <a class="product-link" href="{% url 'store:product_detail' product.pk %}">جزئیات محصول</a>
+        </article>
+        {% empty %}
+            <p>هنوز محصولی اضافه نشده است.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,7 +1,8 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.contrib.auth.models import User
 from django.contrib.auth import login, authenticate
+from .models import Product
 
 
 def about(request):
@@ -53,3 +54,14 @@ def login_view(request):
         messages.error(request, 'نام کاربری یا رمز عبور اشتباه است.')
 
     return render(request, 'store/login.html')
+
+# تمام محصولات را از دیتابیس می‌گیریم و به قالب می‌دهیم.
+def products(request):
+    products = Product.objects.all()
+    return render(request, 'store/products.html', {'products': products})
+
+
+# اگر شناسه محصول وجود نداشته باشد، صفحه ۴۰۴ نمایش داده می‌شود.
+def product_detail(request, pk):
+    product = get_object_or_404(Product, pk=pk)
+    return render(request, 'store/product_detail.html', {'product': product})
