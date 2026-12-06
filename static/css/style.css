@@ -186,3 +186,9 @@ nav a:hover {
 .cart-form { margin: 12px 0; }
 button.product-link { border: 0; font: inherit; cursor: pointer; }
 .cart-row { margin-bottom: 20px; }
+
+
+/* خروج، شبیه لینک‌های ساده منو نمایش داده می‌شود. */
+.logout-form { margin: 0; }
+.logout-button { border: 0; padding: 0; background: none; color: #333; font: inherit; cursor: pointer; }
+.logout-button:hover { color: #6750a4; }
