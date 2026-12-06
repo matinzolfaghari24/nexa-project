@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}سبد خرید | Nexa Store{% endblock %}
+{% block content %}
+<div class="products-container">
+    <h1 class="page-title">سبد خرید شما</h1>
+    {% for item in items %}
+        <article class="product-card cart-row">
+            <h2><a href="{% url 'store:product_detail' item.product.pk %}">{{ item.product.name }}</a></h2>
+            <p>قیمت واحد: {{ item.product.price }} تومان</p>
+            <p>تعداد: {{ item.quantity }}</p>
+            <p class="product-price">جمع این محصول: {{ item.total_price }} تومان</p>
+            {% if not item.product.is_available %}<p>این محصول در حال حاضر ناموجود است.</p>{% endif %}
+            <form method="post" action="{% url 'store:remove_from_cart' item.pk %}">
+                {% csrf_token %}
+                <button class="product-link" type="submit">حذف از سبد</button>
+            </form>
+        </article>
+    {% empty %}
+        <p>سبد خرید شما خالی است.</p>
+    {% endfor %}
+    <p class="product-price">جمع کل: {{ total }} تومان</p>
+    <a class="product-link" href="{% url 'store:products' %}">ادامه مشاهده محصولات</a>
+</div>
+{% endblock %}

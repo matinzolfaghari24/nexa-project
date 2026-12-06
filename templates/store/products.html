@@ -18,6 +18,7 @@
             <p>{{ product.description|truncatewords:15 }}</p>
             <p class="product-price">{{ product.price }} تومان</p>
             <p>{% if product.is_available %}موجود{% else %}ناموجود{% endif %}</p>
+        {% include 'store/add_to_cart.html' %}
             <a class="product-link" href="{% url 'store:product_detail' product.pk %}">جزئیات محصول</a>
         </article>
         {% empty %}

@@ -182,3 +182,7 @@ nav a:hover {
 .product-link:hover { background: #503b82; }
 @media (max-width: 800px) { .products-grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 500px) { .products-grid { grid-template-columns: 1fr; } }
+
+.cart-form { margin: 12px 0; }
+button.product-link { border: 0; font: inherit; cursor: pointer; }
+.cart-row { margin-bottom: 20px; }
