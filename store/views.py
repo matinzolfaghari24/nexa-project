@@ -1,3 +1,4 @@
+from django.http import JsonResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.contrib.auth.models import User
@@ -134,18 +135,30 @@ def favorites(request):
     })
 
 
-@login_required(login_url='store:login')
 @require_POST
 def like_product(request, pk):
+    if not request.user.is_authenticated:
+        return like_login_response(request)
     product = get_object_or_404(Product, pk=pk)
     # get_or_create همراه با محدودیت دیتابیس، مانع لایک تکراری می‌شود.
     ProductLike.objects.get_or_create(user=request.user, product=product)
+    if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+        return JsonResponse({'liked': True, 'count': product.like_count})
     return redirect('store:product_detail', pk=pk)
 
 
-@login_required(login_url='store:login')
 @require_POST
 def unlike_product(request, pk):
+    if not request.user.is_authenticated:
+        return like_login_response(request)
     product = get_object_or_404(Product, pk=pk)
     ProductLike.objects.filter(user=request.user, product=product).delete()
+    if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+        return JsonResponse({'liked': False, 'count': product.like_count})
     return redirect('store:favorites')
+
+
+def like_login_response(request):
+    if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+        return JsonResponse({'error': 'برای پسندیدن دوباره وارد حساب شوید.'}, status=401)
+    return redirect(reverse('store:login') + '?' + urlencode({'next': request.path}))

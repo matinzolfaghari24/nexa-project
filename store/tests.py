@@ -237,3 +237,56 @@ class LikeTests(TestCase):
         self.assertContains(self.client.get(url), '♡ پسندیدن')
         self.client.post(self.like_url)
         self.assertContains(self.client.get(url), '♥ لغو پسندیدن')
+
+
+class AjaxLikeTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username='ajax-fan')
+        self.product = Product.objects.create(name='تست AJAX', category='تست', description='تست', price=100)
+        self.like_url = reverse('store:like_product', args=[self.product.pk])
+        self.unlike_url = reverse('store:unlike_product', args=[self.product.pk])
+        self.headers = {'HTTP_X_REQUESTED_WITH': 'XMLHttpRequest'}
+
+    def test_json_without_redirect_and_repeat_safety(self):
+        self.client.force_login(self.user)
+        for _ in range(2):
+            response = self.client.post(self.like_url, **self.headers)
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.json(), {'liked': True, 'count': 1})
+            self.assertNotIn('Location', response.headers)
+        for _ in range(2):
+            response = self.client.post(self.unlike_url, **self.headers)
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.json(), {'liked': False, 'count': 0})
+        self.assertFalse(ProductLike.objects.exists())
+
+    def test_expired_login_returns_401_without_redirect(self):
+        for url in [self.like_url, self.unlike_url]:
+            response = self.client.post(url, **self.headers)
+            self.assertEqual(response.status_code, 401)
+            self.assertIn('error', response.json())
+            self.assertNotIn('Location', response.headers)
+        self.assertFalse(ProductLike.objects.exists())
+
+    def test_ajax_csrf_and_get_protection(self):
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(self.user)
+        for url in [self.like_url, self.unlike_url]:
+            self.assertEqual(client.post(url, **self.headers).status_code, 403)
+            self.assertEqual(client.get(url, **self.headers).status_code, 405)
+        client.get(reverse('store:products'))
+        token = client.cookies['csrftoken'].value
+        response = client.post(self.like_url, {'csrfmiddlewaretoken': token}, **self.headers)
+        self.assertEqual(response.json(), {'liked': True, 'count': 1})
+
+    def test_ajax_shared_count_and_private_favorites(self):
+        other = User.objects.create_user(username='second-ajax-fan')
+        ProductLike.objects.create(user=other, product=self.product)
+        self.client.force_login(self.user)
+        self.assertEqual(self.client.post(self.like_url, **self.headers).json()['count'], 2)
+        response = self.client.get(reverse('store:favorites'))
+        self.assertContains(response, 'data-favorites')
+        self.assertContains(response, 'js/likes.js')
+        self.assertContains(response, 'like-form')
+        self.assertEqual(self.client.post(self.unlike_url, **self.headers).json()['count'], 1)
+        self.assertTrue(ProductLike.objects.filter(user=other).exists())
