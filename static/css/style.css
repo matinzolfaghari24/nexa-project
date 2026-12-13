@@ -192,3 +192,6 @@ button.product-link { border: 0; font: inherit; cursor: pointer; }
 .logout-form { margin: 0; }
 .logout-button { border: 0; padding: 0; background: none; color: #333; font: inherit; cursor: pointer; }
 .logout-button:hover { color: #6750a4; }
+
+.like-form button:disabled { opacity: 0.6; cursor: wait; }
+.like-error { color: #b3261e; }

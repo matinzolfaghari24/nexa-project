@@ -4,7 +4,7 @@
 {% block content %}
 <div class="products-container">
     <h1 class="page-title">علاقه‌مندی‌های من</h1>
-    <div class="products-grid">
+    <div class="products-grid" data-favorites>
         {% for product in products %}
         <article class="product-card">
             {% if product.image %}
