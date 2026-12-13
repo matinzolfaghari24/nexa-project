@@ -162,3 +162,78 @@ class LogoutTests(TestCase):
         response = self.client.get(reverse('store:about'))
         self.assertNotContains(response, 'action="' + self.url + '"')
         self.assertContains(response, 'href="' + reverse('store:login') + '"')
+
+
+from .models import ProductLike
+from django.db import IntegrityError, transaction
+from store.admin import ProductAdmin
+from django.contrib.admin.sites import AdminSite
+
+
+class LikeTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username='fan', password='test-pass-123')
+        self.other = User.objects.create_user(username='other-fan', password='test-pass-123')
+        self.product = Product.objects.create(name='محصول محبوب', category='موبایل', description='تست', price=100)
+        self.like_url = reverse('store:like_product', args=[self.product.pk])
+        self.unlike_url = reverse('store:unlike_product', args=[self.product.pk])
+        self.favorites_url = reverse('store:favorites')
+
+    def test_login_required(self):
+        for url in [self.like_url, self.unlike_url]:
+            self.assertEqual(self.client.post(url).status_code, 302)
+        self.assertRedirects(self.client.get(self.favorites_url), reverse('store:login') + '?next=/favorites/')
+        self.assertFalse(ProductLike.objects.exists())
+
+    def test_like_repeat_count_and_unlike(self):
+        self.client.force_login(self.user)
+        self.client.post(self.like_url)
+        self.client.post(self.like_url)
+        self.assertEqual(self.product.like_count, 1)
+        self.assertContains(self.client.get(self.favorites_url), self.product.name)
+        response = self.client.get(reverse('store:product_detail', args=[self.product.pk]))
+        self.assertContains(response, 'لغو پسندیدن')
+        self.assertContains(response, 'تعداد لایک: 1')
+        self.assertRedirects(self.client.post(self.unlike_url), self.favorites_url)
+        self.client.post(self.unlike_url)
+        self.assertEqual(self.product.like_count, 0)
+        self.assertContains(self.client.get(self.favorites_url), 'هنوز محصولی را نپسندیده‌اید.')
+
+    def test_users_are_isolated_and_count_is_shared(self):
+        ProductLike.objects.create(user=self.other, product=self.product)
+        self.client.force_login(self.user)
+        self.assertNotContains(self.client.get(self.favorites_url), self.product.name)
+        self.client.post(self.like_url)
+        self.assertEqual(self.product.like_count, 2)
+        self.assertEqual(ProductAdmin(Product, AdminSite()).likes_total(self.product), 2)
+        self.client.post(self.unlike_url)
+        self.assertTrue(ProductLike.objects.filter(user=self.other, product=self.product).exists())
+        self.assertEqual(self.product.like_count, 1)
+
+    def test_post_and_csrf_required(self):
+        self.client.force_login(self.user)
+        client = Client(enforce_csrf_checks=True)
+        client.force_login(self.user)
+        for url in [self.like_url, self.unlike_url]:
+            self.assertEqual(self.client.get(url).status_code, 405)
+            self.assertEqual(client.post(url).status_code, 403)
+        client.get(reverse('store:product_detail', args=[self.product.pk]))
+        token = client.cookies['csrftoken'].value
+        self.assertEqual(client.post(self.like_url, {'csrfmiddlewaretoken': token}).status_code, 302)
+        self.assertEqual(self.product.like_count, 1)
+
+    def test_missing_product_and_database_uniqueness(self):
+        self.client.force_login(self.user)
+        for name in ['like_product', 'unlike_product']:
+            self.assertEqual(self.client.post(reverse('store:' + name, args=[999])).status_code, 404)
+        ProductLike.objects.create(user=self.user, product=self.product)
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            ProductLike.objects.create(user=self.user, product=self.product)
+
+    def test_guest_and_authenticated_buttons(self):
+        url = reverse('store:products')
+        self.assertContains(self.client.get(url), 'برای پسندیدن وارد شوید')
+        self.client.force_login(self.user)
+        self.assertContains(self.client.get(url), '♡ پسندیدن')
+        self.client.post(self.like_url)
+        self.assertContains(self.client.get(url), '♥ لغو پسندیدن')

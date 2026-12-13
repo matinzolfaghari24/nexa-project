@@ -4,6 +4,9 @@ from . import views
 app_name = 'store'
 
 urlpatterns = [
+    path('favorites/', views.favorites, name='favorites'),
+    path('products/<int:pk>/like/', views.like_product, name='like_product'),
+    path('products/<int:pk>/unlike/', views.unlike_product, name='unlike_product'),
     path('', views.about, name='about'),
     path('about/', views.about, name='about'),
     path('products/', views.products, name='products'),
