@@ -2,7 +2,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.contrib.auth.models import User
 from django.contrib.auth import login, authenticate, logout
-from .models import Product, CartItem
+from .models import Product, CartItem, ProductLike
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -68,13 +68,13 @@ def login_view(request):
 # تمام محصولات را از دیتابیس می‌گیریم و به قالب می‌دهیم.
 def products(request):
     products = Product.objects.all()
-    return render(request, 'store/products.html', {'products': products})
+    return render(request, 'store/products.html', {'products': products, 'liked_ids': liked_product_ids(request)})
 
 
 # اگر شناسه محصول وجود نداشته باشد، صفحه ۴۰۴ نمایش داده می‌شود.
 def product_detail(request, pk):
     product = get_object_or_404(Product, pk=pk)
-    return render(request, 'store/product_detail.html', {'product': product})
+    return render(request, 'store/product_detail.html', {'product': product, 'liked_ids': liked_product_ids(request)})
 
 
 @require_POST
@@ -118,3 +118,34 @@ def logout_view(request):
     logout(request)
     messages.success(request, 'با موفقیت از حساب کاربری خارج شدید.')
     return redirect('store:about')
+
+
+def liked_product_ids(request):
+    if request.user.is_authenticated:
+        return set(ProductLike.objects.filter(user=request.user).values_list('product_id', flat=True))
+    return set()
+
+
+@login_required(login_url='store:login')
+def favorites(request):
+    products = Product.objects.filter(likes__user=request.user)
+    return render(request, 'store/favorites.html', {
+        'products': products, 'liked_ids': liked_product_ids(request),
+    })
+
+
+@login_required(login_url='store:login')
+@require_POST
+def like_product(request, pk):
+    product = get_object_or_404(Product, pk=pk)
+    # get_or_create همراه با محدودیت دیتابیس، مانع لایک تکراری می‌شود.
+    ProductLike.objects.get_or_create(user=request.user, product=product)
+    return redirect('store:product_detail', pk=pk)
+
+
+@login_required(login_url='store:login')
+@require_POST
+def unlike_product(request, pk):
+    product = get_object_or_404(Product, pk=pk)
+    ProductLike.objects.filter(user=request.user, product=product).delete()
+    return redirect('store:favorites')

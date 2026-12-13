@@ -27,6 +27,7 @@
             <a href="{% url 'store:about' %}">درباره ما</a>
             <a href="{% url 'store:products' %}">محصولات</a>
             <a href="{% url 'store:contact' %}">تماس با ما</a>
+            <a href="{% url 'store:favorites' %}">علاقه‌مندی‌ها</a>
             <a href="{% url 'store:cart' %}">سبد خرید</a>
             {% if user.is_authenticated %}
                 <span>سلام، {{ user.username }}</span>

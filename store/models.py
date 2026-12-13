@@ -10,6 +10,11 @@ class Product(models.Model):
     image = models.ImageField('عکس محصول', upload_to='products/', blank=True)
     is_available = models.BooleanField('موجود است', default=True)
 
+    @property
+    def like_count(self):
+        # تعداد لایک از ردیف‌های واقعی دیتابیس محاسبه می‌شود.
+        return self.likes.count()
+
     def __str__(self):
         return self.name
 
@@ -35,3 +40,19 @@ class CartItem(models.Model):
             models.CheckConstraint(condition=models.Q(quantity__gte=1), name='cart_quantity_positive'),
         ]
         ordering = ['id']
+
+
+class ProductLike(models.Model):
+    # هر ردیف یعنی یک کاربر، یک محصول را پسندیده است.
+    user = models.ForeignKey('auth.User', on_delete=models.CASCADE, related_name='product_likes')
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='likes')
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['user', 'product'], name='unique_product_like'),
+        ]
+        verbose_name = 'لایک محصول'
+        verbose_name_plural = 'لایک‌های محصولات'
+
+    def __str__(self):
+        return f'{self.user} - {self.product}'
