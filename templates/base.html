@@ -15,17 +15,10 @@
     {% if site_settings.favicon %}
         <link rel="icon" href="{{ site_settings.favicon.url }}">
     {% endif %}
-    <style>
-        :root, .mdui-theme-light {
-            --site-primary: {{ site_settings.primary_color }};
-            --site-on-primary: {{ site_settings.on_primary }};
-            --mdui-color-primary-light: {{ site_settings.primary_rgb }};
-            --mdui-color-on-primary-light: {{ site_settings.on_primary_rgb }};
-            --mdui-color-primary: {{ site_settings.primary_rgb }};
-            --mdui-color-on-primary: {{ site_settings.on_primary_rgb }};
-        }
-    </style>
     <script src="https://unpkg.com/mdui@2/mdui.global.js"></script>
+    <script>
+        if (window.mdui) mdui.setColorScheme('{{ site_settings.primary_color|escapejs }}');
+    </script>
 </head>
 
 <body>
