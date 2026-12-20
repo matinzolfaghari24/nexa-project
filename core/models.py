@@ -1,3 +1,5 @@
+from django.conf import settings
+from uuid import uuid4
 from django.db import models
 from django.core.validators import RegexValidator, FileExtensionValidator
 
@@ -28,3 +30,19 @@ class SiteSettings(models.Model):
         verbose_name = 'تنظیمات سایت'
         verbose_name_plural = 'تنظیمات سایت'
         constraints = [models.CheckConstraint(condition=models.Q(id=1), name='single_site_settings')]
+
+
+def avatar_path(instance, filename):
+    return f'profiles/{instance.user_id}/{uuid4().hex}.png'
+
+
+class Profile(models.Model):
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='profile')
+    avatar = models.ImageField('عکس پروفایل', upload_to=avatar_path, blank=True)
+
+    def __str__(self):
+        return str(self.user)
+
+    class Meta:
+        verbose_name = 'پروفایل کاربر'
+        verbose_name_plural = 'پروفایل کاربران'

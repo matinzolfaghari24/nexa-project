@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}پروفایل من | {{ site_settings.name }}{% endblock %}
+{% block content %}
+<div class="page-container">
+    <section class="product-card">
+        <h1>پروفایل من</h1>
+        <p>نام کاربری: {{ user.username }}</p>
+        {% if profile.avatar %}
+            <img class="profile-photo" src="{{ profile.avatar.url }}" alt="عکس پروفایل {{ user.username }}">
+        {% else %}
+            <p>هنوز عکس پروفایل ندارید.</p>
+        {% endif %}
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <p>فرمت PNG، JPG یا WebP، حداکثر ۲ مگابایت. عکس تا اندازه ۵۱۲ پیکسل کوچک می‌شود.</p>
+            <button class="product-link" type="submit">ذخیره عکس پروفایل</button>
+        </form>
+        {% if profile.avatar %}
+        <form class="cart-form" method="post" action="{% url 'core:delete_avatar' %}">
+            {% csrf_token %}
+            <button class="product-link" type="submit">حذف عکس پروفایل</button>
+        </form>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}
