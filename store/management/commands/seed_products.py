@@ -15,7 +15,7 @@ class Command(BaseCommand):
             ('هدفون بی‌سیم سونی', 'لوازم جانبی', 'مناسب برای موسیقی و کلاس آنلاین.\nنوع اتصال: بی‌سیم', 18900000, False, 'headphones.png'),
         ]
         for name, category, description, price, available, filename in samples:
-            # اجرای دوباره این دستور، محصول تکراری ایجاد نمی‌کند.
+
             product, created = Product.objects.get_or_create(
                 name=name,
                 defaults={'category': category, 'description': description,

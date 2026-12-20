@@ -2,7 +2,7 @@ from django.db import models
 
 
 class Product(models.Model):
-    # هر محصول یک ردیف در جدول دیتابیس خواهد بود.
+
     name = models.CharField('نام محصول', max_length=150)
     category = models.CharField('دسته‌بندی', max_length=100)
     description = models.TextField('توضیحات')
@@ -12,7 +12,7 @@ class Product(models.Model):
 
     @property
     def like_count(self):
-        # تعداد لایک از ردیف‌های واقعی دیتابیس محاسبه می‌شود.
+
         return self.likes.count()
 
     def __str__(self):
@@ -25,7 +25,7 @@ class Product(models.Model):
 
 
 class CartItem(models.Model):
-    # هر ردیف یعنی یک محصول در سبد یک کاربر، همراه با تعداد آن.
+
     user = models.ForeignKey('auth.User', on_delete=models.CASCADE)
     product = models.ForeignKey(Product, on_delete=models.CASCADE)
     quantity = models.PositiveIntegerField('تعداد', default=1)
@@ -43,7 +43,7 @@ class CartItem(models.Model):
 
 
 class ProductLike(models.Model):
-    # هر ردیف یعنی یک کاربر، یک محصول را پسندیده است.
+
     user = models.ForeignKey('auth.User', on_delete=models.CASCADE, related_name='product_likes')
     product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name='likes')
 

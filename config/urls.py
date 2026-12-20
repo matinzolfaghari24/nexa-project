@@ -7,7 +7,7 @@ urlpatterns = [
     path('', include('store.urls')),
 ]
 
-# فقط در محیط توسعه، جنگو عکس‌های آپلودشده را نمایش می‌دهد.
+
 from django.conf import settings
 from django.conf.urls.static import static
 
