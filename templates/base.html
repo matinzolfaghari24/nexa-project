@@ -1,17 +1,30 @@
 {% load static %}
 
 <!DOCTYPE html>
-<html lang="fa" dir="rtl">
+<html lang="fa" dir="rtl" class="mdui-theme-light">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>{% block title %}Nexa Store{% endblock %}</title>
+    <title>{% block title %}{{ site_settings.name }}{% endblock %}</title>
 
     <link rel="stylesheet" href="https://unpkg.com/mdui@2/mdui.css">
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
 
+    {% if site_settings.favicon %}
+        <link rel="icon" href="{{ site_settings.favicon.url }}">
+    {% endif %}
+    <style>
+        :root, .mdui-theme-light {
+            --site-primary: {{ site_settings.primary_color }};
+            --site-on-primary: {{ site_settings.on_primary }};
+            --mdui-color-primary-light: {{ site_settings.primary_rgb }};
+            --mdui-color-on-primary-light: {{ site_settings.on_primary_rgb }};
+            --mdui-color-primary: {{ site_settings.primary_rgb }};
+            --mdui-color-on-primary: {{ site_settings.on_primary_rgb }};
+        }
+    </style>
     <script src="https://unpkg.com/mdui@2/mdui.global.js"></script>
 </head>
 
@@ -20,7 +33,13 @@
     <header class="header">
 
         <a href="{% url 'store:about' %}" class="logo">
-            Nexa Store
+            {% if site_settings.logo %}
+                <img class="site-logo" src="{{ site_settings.logo.url }}" alt="لوگوی {{ site_settings.name }}">
+            {% endif %}
+            <span class="site-brand-text">
+                <span>{{ site_settings.name }}</span>
+                {% if site_settings.tagline %}<span class="site-tagline">{{ site_settings.tagline }}</span>{% endif %}
+            </span>
         </a>
 
         <nav>
@@ -59,7 +78,7 @@
     </main>
 
     <footer class="footer">
-        <p>© 2026 Nexa Store - تمامی حقوق محفوظ است.</p>
+        <p>© 2026 {{ site_settings.name }} - تمامی حقوق محفوظ است.</p>
     </footer>
 
     <script src="{% static 'js/likes.js' %}" defer></script>

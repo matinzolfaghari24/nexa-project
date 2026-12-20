@@ -1,11 +1,11 @@
 {% extends 'base.html' %}
 
-{% block title %}درباره ما | Nexa Store{% endblock %}
+{% block title %}درباره ما | {{ site_settings.name }}{% endblock %}
 
 {% block content %}
 
 <section class="about-hero">
-    <h1>درباره Nexa Store</h1>
+    <h1>درباره {{ site_settings.name }}</h1>
     <p>تجربه‌ای ساده و مطمئن برای خرید محصولات دیجیتال</p>
 </section>
 
@@ -16,7 +16,7 @@
         <h2>داستان ما</h2>
 
         <p>
-            Nexa Store یک فروشگاه اینترنتی فرضی است که با هدف
+            {{ site_settings.name }} یک فروشگاه اینترنتی فرضی است که با هدف
             ارائه محصولات دیجیتال باکیفیت راه‌اندازی شده است.
             ما تلاش می‌کنیم خرید محصولات تکنولوژی را برای همه
             افراد ساده و لذت‌بخش کنیم.
