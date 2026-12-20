@@ -1,6 +1,5 @@
 from django.contrib import admin
-from django import forms
-from .models import Product, ProductLike, SiteSettings
+from .models import Product, ProductLike
 
 
 @admin.register(Product)
@@ -19,22 +18,3 @@ class ProductAdmin(admin.ModelAdmin):
 class ProductLikeAdmin(admin.ModelAdmin):
     list_display = ['user', 'product']
     search_fields = ['user__username', 'product__name']
-
-
-class SiteSettingsForm(forms.ModelForm):
-    class Meta:
-        model = SiteSettings
-        fields = '__all__'
-        widgets = {'primary_color': forms.TextInput(attrs={'type': 'color'})}
-
-
-@admin.register(SiteSettings)
-class SiteSettingsAdmin(admin.ModelAdmin):
-    form = SiteSettingsForm
-    list_display = ['name', 'primary_color']
-
-    def has_add_permission(self, request):
-        return super().has_add_permission(request) and not SiteSettings.objects.exists()
-
-    def has_delete_permission(self, request, obj=None):
-        return False
