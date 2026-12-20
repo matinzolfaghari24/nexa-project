@@ -111,7 +111,7 @@ class SettingsMigrationTests(TransactionTestCase):
                                         primary_color='#123456', logo='branding/old.png',
                                         favicon='branding/icon.png')
             content_type = old_apps.get_model('contenttypes', 'ContentType')
-            # روی نصب تازه تست، content type ممکن است قبلاً با نام core ساخته شده باشد.
+
             content_type.objects.filter(app_label='core', model='sitesettings').update(app_label='store')
             old_type, _ = content_type.objects.get_or_create(app_label='store', model='sitesettings')
             type_id = old_type.pk

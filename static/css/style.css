@@ -168,7 +168,7 @@ nav a:hover {
         padding: 20px;
     }
 }
-/* صفحه محصولات و جزئیات */
+
 .products-container { max-width: 1000px; margin: 40px auto; padding: 0 15px; }
 .products-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
 .product-card { background: white; border: 1px solid #ddd; border-radius: 8px; padding: 20px; }
@@ -188,7 +188,7 @@ button.product-link { border: 0; font: inherit; cursor: pointer; }
 .cart-row { margin-bottom: 20px; }
 
 
-/* خروج، شبیه لینک‌های ساده منو نمایش داده می‌شود. */
+
 .logout-form { margin: 0; }
 .logout-button { border: 0; padding: 0; background: none; color: #333; font: inherit; cursor: pointer; }
 .logout-button:hover { color: var(--site-primary, #6750a4); }
@@ -197,7 +197,7 @@ button.product-link { border: 0; font: inherit; cursor: pointer; }
 .like-error { color: #b3261e; }
 
 
-/* نام، لوگو و شعار از تنظیمات سایت می‌آیند. */
+
 .logo { display: flex; align-items: center; gap: 12px; }
 .site-logo { width: 52px; height: 52px; object-fit: contain; }
 .site-brand-text { display: flex; flex-direction: column; gap: 6px; }

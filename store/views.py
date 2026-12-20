@@ -56,7 +56,7 @@ def login_view(request):
 
         if user:
             login(request, user)
-            # فقط آدرس داخلی مجاز است؛ به سایت خارجی هدایت نمی‌کنیم.
+
             next_url = request.GET.get('next', '')
             if url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
                 return redirect(next_url)
@@ -66,13 +66,13 @@ def login_view(request):
 
     return render(request, 'store/login.html')
 
-# تمام محصولات را از دیتابیس می‌گیریم و به قالب می‌دهیم.
+
 def products(request):
     products = Product.objects.all()
     return render(request, 'store/products.html', {'products': products, 'liked_ids': liked_product_ids(request)})
 
 
-# اگر شناسه محصول وجود نداشته باشد، صفحه ۴۰۴ نمایش داده می‌شود.
+
 def product_detail(request, pk):
     product = get_object_or_404(Product, pk=pk)
     return render(request, 'store/product_detail.html', {'product': product, 'liked_ids': liked_product_ids(request)})
@@ -80,7 +80,7 @@ def product_detail(request, pk):
 
 @require_POST
 def add_to_cart(request, pk):
-    # بررسی ورود در بک‌اند ضروری است؛ مخفی‌کردن دکمه کافی نیست.
+
     if not request.user.is_authenticated:
         next_url = reverse('store:product_detail', args=[pk])
         return redirect(reverse('store:login') + '?' + urlencode({'next': next_url}))
@@ -90,7 +90,7 @@ def add_to_cart(request, pk):
         return redirect('store:product_detail', pk=pk)
     item, created = CartItem.objects.get_or_create(user=request.user, product=product)
     if not created:
-        # افزودن دوباره همان کالا، تعداد را بیشتر می‌کند.
+
         CartItem.objects.filter(pk=item.pk).update(quantity=F('quantity') + 1)
     messages.success(request, 'محصول به سبد خرید اضافه شد.')
     return redirect('store:cart')
@@ -98,7 +98,7 @@ def add_to_cart(request, pk):
 
 @login_required(login_url='store:login')
 def cart(request):
-    # فقط ردیف‌های متعلق به همین کاربر خوانده می‌شوند.
+
     items = CartItem.objects.filter(user=request.user).select_related('product')
     total = sum(item.total_price for item in items)
     return render(request, 'store/cart.html', {'items': items, 'total': total})
@@ -115,7 +115,7 @@ def remove_from_cart(request, pk):
 
 @require_POST
 def logout_view(request):
-    # نشست ورود پاک می‌شود، اما حساب کاربری و سبد خرید حذف نمی‌شوند.
+
     logout(request)
     messages.success(request, 'با موفقیت از حساب کاربری خارج شدید.')
     return redirect('store:about')
@@ -140,7 +140,7 @@ def like_product(request, pk):
     if not request.user.is_authenticated:
         return like_login_response(request)
     product = get_object_or_404(Product, pk=pk)
-    # get_or_create همراه با محدودیت دیتابیس، مانع لایک تکراری می‌شود.
+
     ProductLike.objects.get_or_create(user=request.user, product=product)
     if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
         return JsonResponse({'liked': True, 'count': product.like_count})
