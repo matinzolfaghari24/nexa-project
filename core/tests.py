@@ -18,7 +18,7 @@ class SiteSettingsTests(TestCase):
     def test_defaults_without_record(self):
         response = self.client.get(reverse('store:about'))
         self.assertContains(response, 'Nexa Store')
-        self.assertContains(response, '--site-primary: #6750a4;')
+        self.assertContains(response, "mdui.setColorScheme('#6750a4')")
         self.assertNotContains(response, 'rel="icon"')
         self.assertEqual(SiteSettings.objects.count(), 0)
 
@@ -34,8 +34,8 @@ class SiteSettingsTests(TestCase):
             self.assertContains(response, settings.tagline)
             self.assertContains(response, '/media/branding/logo.png')
             self.assertContains(response, '/media/branding/favicon.png')
-            self.assertContains(response, '--mdui-color-primary: 18,52,86;')
-            self.assertContains(response, '--site-on-primary: #ffffff;')
+            self.assertContains(response, "mdui.setColorScheme('#123456')")
+            self.assertNotContains(response, '--site-on-primary')
         self.assertContains(self.client.get(reverse('store:product_detail', args=[product.pk])), settings.name)
         settings.name = 'نام جدید'
         settings.save()
@@ -48,15 +48,12 @@ class SiteSettingsTests(TestCase):
         self.assertNotContains(response, '<img class="site-logo"')
         self.assertNotContains(response, 'rel="icon"')
 
-    def test_color_validation_and_contrast(self):
+    def test_color_validation(self):
         for color in ['red', '#fff', '#1234567', '#12345g', '#ffffff; color:red', '#123456\n']:
             with self.assertRaises(ValidationError):
                 SiteSettings(primary_color=color).full_clean()
-        for color, foreground in [('#ffffff', '#000000'), ('#000000', '#ffffff'), ('#ABCDEF', '#000000')]:
-            settings = SiteSettings(primary_color=color)
-            settings.full_clean()
-            self.assertEqual(settings.on_primary, foreground)
-        self.assertEqual(SiteSettings(primary_color='#ABCDEF').primary_rgb, '171,205,239')
+        for color in ['#ffffff', '#000000', '#ABCDEF']:
+            SiteSettings(primary_color=color).full_clean()
 
     def test_singleton_and_admin_permissions(self):
         settings = SiteSettings.objects.create()
