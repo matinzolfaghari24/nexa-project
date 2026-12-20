@@ -204,3 +204,7 @@ button.product-link { border: 0; font: inherit; cursor: pointer; }
 .site-tagline { color: #666; font-size: 12px; font-weight: normal; line-height: 1.8; }
 .header { gap: 20px; flex-wrap: wrap; }
 .header nav { flex-wrap: wrap; align-items: center; }
+
+.profile-photo { display: block; width: 150px; height: 150px; object-fit: cover; border-radius: 50%; margin: 20px 0; }
+.profile-nav { display: inline-flex; align-items: center; gap: 8px; }
+.nav-avatar { width: 32px; height: 32px; object-fit: cover; border-radius: 50%; }
