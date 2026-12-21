@@ -208,3 +208,15 @@ button.product-link { border: 0; font: inherit; cursor: pointer; }
 .profile-photo { display: block; width: 150px; height: 150px; object-fit: cover; border-radius: 50%; margin: 20px 0; }
 .profile-nav { display: inline-flex; align-items: center; gap: 8px; }
 .nav-avatar { width: 32px; height: 32px; object-fit: cover; border-radius: 50%; }
+
+.product-search { position: relative; max-width: 600px; margin: 25px auto; }
+.product-search label { display: block; margin-bottom: 8px; }
+.product-search input { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 8px; font: inherit; }
+.product-search input:focus { outline: 2px solid rgb(var(--mdui-color-primary, 103, 80, 164)); }
+.search-status { color: #666; font-size: 13px; min-height: 20px; }
+.search-results { position: absolute; top: 80px; inset-inline: 0; z-index: 10; max-height: 350px; overflow-y: auto; background: white; border: 1px solid #ddd; border-radius: 8px; box-shadow: 0 4px 12px #0002; }
+.search-result { display: flex; align-items: center; gap: 12px; padding: 12px; color: #222; text-decoration: none; border-bottom: 1px solid #eee; }
+.search-result:hover, .search-result:focus { background: #f2f2f2; }
+.search-result img { width: 48px; height: 48px; object-fit: contain; }
+.search-result span { flex: 1; overflow-wrap: anywhere; }
+.search-result small { color: #666; }
