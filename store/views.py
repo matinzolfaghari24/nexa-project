@@ -5,10 +5,11 @@ from django.contrib.auth.models import User
 from django.contrib.auth import login, authenticate, logout
 from .models import Product, CartItem, ProductLike
 from django.contrib.auth.decorators import login_required
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_POST, require_GET
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.urls import reverse
-from django.db.models import F
+from django.db.models import F, Q
+from django.templatetags.static import static
 from urllib.parse import urlencode
 
 
@@ -162,3 +163,21 @@ def like_login_response(request):
     if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
         return JsonResponse({'error': 'برای پسندیدن دوباره وارد حساب شوید.'}, status=401)
     return redirect(reverse('store:login') + '?' + urlencode({'next': request.path}))
+
+
+@require_GET
+def product_search(request):
+    query = request.GET.get('q', '').strip()[:100]
+    if len(query) < 2:
+        return JsonResponse({'results': []})
+    products = Product.objects.filter(Q(name__icontains=query) | Q(category__icontains=query))[:6]
+    results = [
+        {
+            'name': product.name,
+            'price': product.price,
+            'image': product.image.url if product.image else static('images/no-image.png'),
+            'url': reverse('store:product_detail', args=[product.pk]),
+        }
+        for product in products
+    ]
+    return JsonResponse({'results': results})
