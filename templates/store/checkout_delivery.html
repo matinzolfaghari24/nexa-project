@@ -4,12 +4,17 @@
 <div class="products-container">
 {% include 'store/checkout_steps.html' with step='delivery' %}
 <div class="page-container"><section class="product-card">
-    <span class="eyebrow">مرحله اول</span><h1>سفارشتان را چطور دریافت می‌کنید؟</h1>
-    <p>برای دریافت حضوری فقط نام و موبایل لازم است. برای پست یا پیک، در مرحله بعد آدرس را انتخاب می‌کنید.</p>
-    <p class="summary-note">این فروشگاه آموزشی است؛ هزینه ارسال جداگانه محاسبه نشده و زمان و محدوده ارسال باید با فروشگاه هماهنگ شود.</p>
-    <form method="post">{% csrf_token %}{{ form.non_field_errors }}
-    {% for field in form %}<div class="form-group">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}
-    <button class="product-link" type="submit">ادامه ←</button></form>
+    <span class="eyebrow">مرحله اول</span><h1>روش دریافت سفارش</h1>
+    <form method="post" data-step-form data-delivery-form>
+        {% csrf_token %}<div class="ajax-form-errors" role="alert">{{ form.non_field_errors }}</div>
+        <div class="form-group" data-field="delivery_method">{{ form.delivery_method.label_tag }}{{ form.delivery_method }}<div class="field-errors">{{ form.delivery_method.errors }}</div></div>
+        <div data-pickup-fields>
+            <div class="form-group" data-field="recipient">{{ form.recipient.label_tag }}{{ form.recipient }}<div class="field-errors">{{ form.recipient.errors }}</div></div>
+            <div class="form-group" data-field="phone">{{ form.phone.label_tag }}{{ form.phone }}<div class="field-errors">{{ form.phone.errors }}</div></div>
+        </div>
+        <p class="inline-status" role="status" aria-live="polite"></p>
+        <button class="product-link" type="submit">ادامه ←</button>
+    </form>
     <p><a href="{% url 'store:cart' %}">بازگشت به سبد خرید</a></p>
 </section></div></div>
 {% endblock %}

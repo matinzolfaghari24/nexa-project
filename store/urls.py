@@ -4,6 +4,7 @@ from . import views
 app_name = 'store'
 
 urlpatterns = [
+    path('checkout/buyer/', views.checkout_buyer, name='checkout_buyer'),
     path('checkout/address/', views.checkout_address, name='checkout_address'),
     path('checkout/review/', views.checkout_review, name='checkout_review'),
     path('addresses/', views.addresses, name='addresses'),
@@ -21,6 +22,7 @@ urlpatterns = [
     path('products/search/', views.product_search, name='product_search'),
     path('products/', views.products, name='products'),
     path('products/<int:pk>/', views.product_detail, name='product_detail'),
+    path('cart/<int:pk>/quantity/', views.update_cart_quantity, name='update_cart_quantity'),
     path('cart/', views.cart, name='cart'),
     path('cart/add/<int:pk>/', views.add_to_cart, name='add_to_cart'),
     path('cart/remove/<int:pk>/', views.remove_from_cart, name='remove_from_cart'),

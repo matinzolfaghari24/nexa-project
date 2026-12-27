@@ -1,8 +1,9 @@
 {% if product.is_available %}
     {% if user.is_authenticated %}
-        <form class="cart-form" method="post" action="{% url 'store:add_to_cart' product.pk %}">
+        <form data-add-cart class="cart-form" method="post" action="{% url 'store:add_to_cart' product.pk %}">
             {% csrf_token %}
             <button class="product-link" type="submit">افزودن به سبد خرید</button>
+            <p class="inline-status" role="status" aria-live="polite"></p>
         </form>
     {% else %}
         <p><a href="{% url 'store:login' %}?next={% url 'store:product_detail' product.pk %}">برای افزودن به سبد خرید وارد شوید</a></p>

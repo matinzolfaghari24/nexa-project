@@ -5,15 +5,14 @@
 {% include 'store/checkout_steps.html' with step='review' %}
 <div class="page-container"><section class="product-card">
     <span class="eyebrow">قبل از پرداخت بررسی کنید</span><h1>پیش‌فاکتور سفارش</h1>
-    <p>درگاه بعدی صرفاً شبیه‌سازی است و وجه واقعی دریافت نمی‌کند. هزینه ارسال در این نسخه محاسبه نمی‌شود.</p>
     {% if delivery %}<div class="address-preview"><p>روش دریافت: {% if delivery.delivery_method == 'pickup' %}دریافت حضوری{% elif delivery.delivery_method == 'post' %}ارسال با پست{% else %}ارسال با پیک{% endif %}</p><p>{{ delivery.recipient }} — {{ delivery.phone }}</p><p>{{ delivery.address }}</p>{% if delivery.postal_code %}<p>کد پستی: {{ delivery.postal_code }}</p>{% endif %}</div>{% endif %}
     {% for item in items %}
         <p>{{ item.product.name }} — تعداد: {{ item.quantity }} — قیمت واحد: {{ item.product.price }} — جمع: {{ item.total_price }} تومان</p>
         {% if not item.product.is_available %}<p class="form-error">این محصول ناموجود است.</p>{% endif %}
     {% empty %}<p>سبد خرید شما خالی است.</p>{% endfor %}
     <p class="product-price">جمع کل: {{ total }} تومان</p>
-    {{ form.non_field_errors }}
-    {% if items %}<form method="post">{% csrf_token %}{{ form.checkout }}{{ form.checkout.errors }}<button class="product-link" type="submit">تأیید سفارش و ورود به پرداخت آزمایشی ←</button></form>{% endif %}
+    <div class="ajax-form-errors" role="alert">{{ form.non_field_errors }}</div>
+    {% if items %}<form method="post" data-step-form>{% csrf_token %}{{ form.checkout }}{{ form.checkout.errors }}<button class="product-link" type="submit">تأیید سفارش و پرداخت ←</button></form>{% endif %}
     <p><a href="{% url 'store:checkout_review' %}">تازه‌سازی پیش‌فاکتور</a> | <a href="{% url 'store:checkout' %}">تغییر روش دریافت</a> | <a href="{% url 'store:cart' %}">بازگشت به سبد</a></p>
 </section></div></div>
 {% endblock %}

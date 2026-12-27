@@ -13,7 +13,7 @@ from .orders import checkout_signature, place_order, address_snapshot
 
 class OrderTests(TestCase):
     def setUp(self):
-        self.user = User.objects.create_user(username='buyer')
+        self.user = User.objects.create_user(username='buyer', first_name='نام', last_name='خریدار')
         self.other = User.objects.create_user(username='other-buyer')
         self.product = Product.objects.create(name='محصول سفارش', category='تست', description='تست', price=1000)
         self.item = CartItem.objects.create(user=self.user, product=self.product, quantity=3)

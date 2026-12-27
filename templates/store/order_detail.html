@@ -1,23 +1,21 @@
 {% extends 'base.html' %}
 {% block title %}سفارش {{ order.pk }} | {{ site_settings.name }}{% endblock %}
 {% block content %}
-<div class="products-container"><article class="product-card">
-    <h1>{% if order.is_paid %}فاکتور{% else %}پیش‌فاکتور{% endif %} سفارش {{ order.pk }}</h1>
-    <p><span class="status-badge status-{{ order.status }}">{{ order.get_status_display }}</span></p>
-    <p>زمان ثبت: {{ order.created_at|date:"Y/m/d H:i" }}</p>
-    {% if order.is_paid %}<p>پرداخت‌شده — زمان تأیید پرداخت: {{ order.paid_at|date:"Y/m/d H:i" }}</p>
-    {% else %}<p>پرداخت‌نشده — این پیش‌فاکتور به معنی پرداخت نیست. امکان پرداخت آزمایشی یا تأیید دریافت وجه توسط مدیر وجود دارد.</p>{% endif %}
-    <p>روش دریافت: {{ order.get_delivery_method_display }}</p>
-    {% if order.payment_is_demo %}<p class="demo-badge">این فاکتور با پرداخت شبیه‌سازی‌شده صادر شده؛ وجه واقعی دریافت نشده است.</p>{% endif %}
-    {% if not order.is_paid and order.status != 'cancelled' %}<p><a class="product-link" href="{% url 'store:payment' order.pk %}">پرداخت آزمایشی / تلاش مجدد</a></p>{% endif %}
-    <p>گیرنده: {{ order.recipient }} — تماس: {{ order.phone }} — کد پستی: {{ order.postal_code }}</p>
-    <p>آدرس: {{ order.address }}</p>
-    <div class="order-table-wrapper"><table class="order-table">
-        <thead><tr><th>محصول</th><th>تعداد</th><th>قیمت واحد (تومان)</th><th>جمع (تومان)</th></tr></thead>
-        <tbody>{% for detail in order.details.all %}<tr><td>{{ detail.product_name }}</td><td>{{ detail.quantity }}</td><td>{{ detail.price }}</td><td>{{ detail.total_price }}</td></tr>{% endfor %}</tbody>
-    </table></div>
-    <p class="product-price">جمع کل: {{ order.total_price }} تومان</p>
-    <p>هزینه ارسال در این نسخه محاسبه نشده است.</p>
-    <a href="{% url 'store:orders' %}">بازگشت به سفارش‌های من</a>
-</article></div>
+<div class="products-container">
+    <p class="breadcrumb"><a href="{% url 'store:orders' %}">سفارش‌های من</a> / #{{ order.pk }}</p>
+    <article class="product-card">
+        <div class="section-heading"><div><span class="eyebrow">جزئیات سفارش</span><h1>{% if order.is_paid %}فاکتور{% else %}پیش‌فاکتور{% endif %} سفارش {{ order.pk }}</h1></div><span class="status-badge status-{{ order.status }}">{{ order.get_status_display }}</span></div>
+        <div class="order-meta"><div><small>زمان ثبت</small><strong>{{ order.created_at|date:"Y/m/d H:i" }}</strong></div><div><small>روش دریافت</small><strong>{{ order.get_delivery_method_display }}</strong></div><div><small>وضعیت پرداخت</small><strong>{% if order.is_paid %}پرداخت‌شده{% else %}پرداخت‌نشده{% endif %}</strong></div>{% if order.is_paid %}<div><small>زمان پرداخت</small><strong>{{ order.paid_at|date:"Y/m/d H:i" }}</strong></div>{% endif %}</div>
+        {% if order.buyer_first_name %}<p>خریدار: {{ order.buyer_first_name }} {{ order.buyer_last_name }}</p>{% endif %}
+        {% if order.payment_gateway %}<p>درگاه انتخاب‌شده: {{ order.get_payment_gateway_display }}</p>{% endif %}
+        <div class="address-preview"><strong>{{ order.recipient }}</strong><p>تماس: {{ order.phone }}</p><p>{{ order.address }}</p>{% if order.postal_code %}<p>کد پستی: {{ order.postal_code }}</p>{% endif %}</div>
+        <div class="order-table-wrapper"><table class="order-table">
+            <caption class="sr-only">محصولات سفارش {{ order.pk }}</caption>
+            <thead><tr><th scope="col">محصول</th><th scope="col">تعداد</th><th scope="col">قیمت واحد (تومان)</th><th scope="col">جمع (تومان)</th></tr></thead>
+            <tbody>{% for detail in order.details.all %}<tr><th scope="row">{% if detail.product_id %}<a href="{% url 'store:product_detail' detail.product_id %}">{{ detail.product_name }} ↗</a>{% else %}{{ detail.product_name }}{% endif %}</th><td>{{ detail.quantity }}</td><td>{{ detail.price }}</td><td>{{ detail.total_price }}</td></tr>{% endfor %}</tbody>
+        </table></div>
+        <div class="section-heading"><p class="product-price">جمع کل: {{ order.total_price }} تومان</p>{% if not order.is_paid and order.status != 'cancelled' %}<a class="product-link" href="{% url 'store:payment' order.pk %}">ادامه پرداخت ←</a>{% endif %}</div>
+        {% if order.payment_is_demo %}<small class="payment-demo-note">پرداخت این سفارش شبیه‌سازی‌شده است؛ وجه واقعی دریافت نشده است.</small>{% endif %}
+    </article>
+</div>
 {% endblock %}

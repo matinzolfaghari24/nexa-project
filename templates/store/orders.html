@@ -1,18 +1,18 @@
 {% extends 'base.html' %}
 {% block title %}سفارش‌های من | {{ site_settings.name }}{% endblock %}
 {% block content %}
-<div class="products-container"><h1>سفارش‌های من</h1>
-{% for order in orders %}
-<article class="product-card cart-row">
-    <h2>سفارش {{ order.pk }}</h2>
-    <p><span class="status-badge status-{{ order.status }}">{{ order.get_status_display }}</span></p>
-    <p>زمان ثبت: {{ order.created_at|date:"Y/m/d H:i" }}</p>
-    <p>روش دریافت: {{ order.get_delivery_method_display }}</p>
-    {% if order.payment_is_demo %}<p class="demo-badge">پرداخت شبیه‌سازی‌شده</p>{% endif %}
-    <p>جمع: {{ order.total_price }} تومان</p>
-    <p>{% if order.is_paid %}پرداخت‌شده{% else %}پرداخت‌نشده{% endif %}</p>
-    <a class="product-link" href="{% url 'store:order_detail' order.pk %}">{% if order.is_paid %}مشاهده فاکتور{% else %}مشاهده پیش‌فاکتور{% endif %}</a>
-</article>
-{% empty %}<p>هنوز سفارشی ثبت نکرده‌اید.</p>{% endfor %}
+<div class="products-container">
+    <div class="section-heading"><div><span class="eyebrow">حساب کاربری شما</span><h1>سفارش‌های من</h1></div><a class="text-link" href="{% url 'store:products' %}">ادامه خرید ←</a></div>
+    {% if orders %}<div class="order-table-wrapper"><table class="order-table order-list-table">
+        <caption class="sr-only">فهرست سفارش‌ها؛ برای مشاهده جزئیات روی شماره یا دکمه هر ردیف بزنید.</caption>
+        <thead><tr><th scope="col">سفارش</th><th scope="col">تاریخ</th><th scope="col">روش دریافت</th><th scope="col">مبلغ</th><th scope="col">وضعیت سفارش</th><th scope="col">پرداخت</th><th scope="col">جزئیات</th></tr></thead>
+        <tbody>{% for order in orders %}<tr>
+            <th scope="row"><a href="{% url 'store:order_detail' order.pk %}">#{{ order.pk }}</a></th>
+            <td>{{ order.created_at|date:"Y/m/d H:i" }}</td><td>{{ order.get_delivery_method_display }}</td>
+            <td>{{ order.total_price }} تومان</td><td><span class="status-badge status-{{ order.status }}">{{ order.get_status_display }}</span></td>
+            <td>{% if order.is_paid %}<span class="payment-paid">پرداخت‌شده</span>{% else %}<span class="payment-pending">پرداخت‌نشده</span>{% endif %}</td>
+            <td><a class="row-detail-link" href="{% url 'store:order_detail' order.pk %}" aria-label="جزئیات سفارش {{ order.pk }}">مشاهده جزئیات ↗</a></td>
+        </tr>{% endfor %}</tbody>
+    </table></div>{% else %}<div class="empty-state"><span aria-hidden="true">◇</span><h2>هنوز سفارشی ثبت نکرده‌اید.</h2><a class="product-link" href="{% url 'store:products' %}">کشف محصولات</a></div>{% endif %}
 </div>
 {% endblock %}

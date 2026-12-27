@@ -7,7 +7,7 @@ from .models import Address, Product, CartItem, Order
 
 class CheckoutFlowTests(TestCase):
     def setUp(self):
-        self.user = User.objects.create_user(username='flow-buyer')
+        self.user = User.objects.create_user(username='flow-buyer', first_name='نام', last_name='خریدار')
         self.other = User.objects.create_user(username='other-flow-buyer')
         self.client.force_login(self.user)
         self.product = Product.objects.create(name='کالای نمونه', category='تست', description='تست', price=1000)
@@ -38,7 +38,7 @@ class CheckoutFlowTests(TestCase):
         self.assertFalse(order.is_paid)
         payment_url = response.url
         self.assertContains(self.client.get(payment_url), 'هیچ شماره کارت')
-        response = self.client.post(payment_url, {'result': 'success', 'token': order.checkout_token})
+        response = self.client.post(payment_url, {'gateway': 'mellat', 'result': 'success', 'token': order.checkout_token})
         self.assertRedirects(response, reverse('store:order_detail', args=[order.pk]))
         order.refresh_from_db()
         self.assertTrue(order.is_paid)
@@ -46,7 +46,7 @@ class CheckoutFlowTests(TestCase):
         self.assertEqual(order.status, Order.Status.REGISTERED)
         self.assertContains(self.client.get(response.url), 'وجه واقعی دریافت نشده')
         paid_at = order.paid_at
-        self.client.post(payment_url, {'result': 'success', 'token': order.checkout_token})
+        self.client.post(payment_url, {'gateway': 'mellat', 'result': 'success', 'token': order.checkout_token})
         order.refresh_from_db()
         self.assertEqual(order.paid_at, paid_at)
 
@@ -120,11 +120,11 @@ class CheckoutFlowTests(TestCase):
         order = Order.objects.get()
         url = reverse('store:payment', args=[order.pk])
         for result in ['failed', 'cancel']:
-            self.assertRedirects(self.client.post(url, {'result': result, 'token': order.checkout_token}), reverse('store:order_detail', args=[order.pk]))
+            self.assertRedirects(self.client.post(url, {'gateway': 'mellat', 'result': result, 'token': order.checkout_token}), reverse('store:order_detail', args=[order.pk]))
             order.refresh_from_db()
             self.assertFalse(order.is_paid)
             self.assertEqual(self.client.get(url).status_code, 200)
-        self.client.post(url, {'result': 'success', 'token': order.checkout_token})
+        self.client.post(url, {'gateway': 'mellat', 'result': 'success', 'token': order.checkout_token})
         order.refresh_from_db()
         self.assertTrue(order.payment_is_demo)
 
@@ -136,16 +136,16 @@ class CheckoutFlowTests(TestCase):
         self.client.get(url)
         order.refresh_from_db()
         self.assertFalse(order.is_paid)
-        response = self.client.post(url, {'result': 'success', 'token': '00000000-0000-0000-0000-000000000001'})
+        response = self.client.post(url, {'gateway': 'mellat', 'result': 'success', 'token': '00000000-0000-0000-0000-000000000001'})
         self.assertTrue(response.context['form'].errors)
         strict = Client(enforce_csrf_checks=True)
         strict.force_login(self.user)
-        self.assertEqual(strict.post(url, {'result': 'success', 'token': order.checkout_token}).status_code, 403)
+        self.assertEqual(strict.post(url, {'gateway': 'mellat', 'result': 'success', 'token': order.checkout_token}).status_code, 403)
         self.assertEqual(strict.post(reverse('store:addresses'), self.data).status_code, 403)
         self.assertEqual(strict.post(reverse('store:delete_address', args=[self.address.pk])).status_code, 403)
         self.client.force_login(self.other)
         self.assertEqual(self.client.get(url).status_code, 404)
-        self.assertEqual(self.client.post(url, {'result': 'success', 'token': order.checkout_token}).status_code, 404)
+        self.assertEqual(self.client.post(url, {'gateway': 'mellat', 'result': 'success', 'token': order.checkout_token}).status_code, 404)
         order.refresh_from_db()
         self.assertFalse(order.is_paid)
 
@@ -155,7 +155,7 @@ class CheckoutFlowTests(TestCase):
         order = Order.objects.get()
         order.status = Order.Status.CANCELLED
         order.save()
-        self.client.post(reverse('store:payment', args=[order.pk]), {'result': 'success', 'token': order.checkout_token})
+        self.client.post(reverse('store:payment', args=[order.pk]), {'gateway': 'mellat', 'result': 'success', 'token': order.checkout_token})
         order.refresh_from_db()
         self.assertFalse(order.is_paid)
 
@@ -183,7 +183,7 @@ class CheckoutFlowTests(TestCase):
         strict.force_login(self.user)
         strict.get(url)
         token = strict.cookies['csrftoken'].value
-        self.assertRedirects(strict.post(url, {'result': 'success', 'token': order.checkout_token,
+        self.assertRedirects(strict.post(url, {'gateway': 'mellat', 'result': 'success', 'token': order.checkout_token,
                                              'csrfmiddlewaretoken': token}), reverse('store:order_detail', args=[order.pk]))
         order.refresh_from_db()
         self.assertTrue(order.payment_is_demo)

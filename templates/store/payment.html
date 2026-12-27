@@ -1,14 +1,15 @@
 {% extends 'base.html' %}
-{% block title %}پرداخت آزمایشی | {{ site_settings.name }}{% endblock %}
+{% block title %}درگاه پرداخت | {{ site_settings.name }}{% endblock %}
 {% block content %}
 <div class="products-container">
 {% include 'store/checkout_steps.html' with step='payment' %}
 <div class="page-container"><section class="product-card demo-payment">
-    <span class="demo-badge">DEMO · فقط شبیه‌سازی</span><h1>درگاه پرداخت آزمایشی</h1>
-    <p>این صفحه به بانک متصل نیست. هیچ شماره کارت، رمز یا اطلاعات بانکی وارد نکنید. هیچ وجه واقعی برداشت نمی‌شود.</p>
-    <p>سفارش شماره {{ order.pk }} — {{ order.recipient }}</p><p class="product-price">مبلغ نمایشی: {{ order.total_price }} تومان</p>
+    <h1>درگاه پرداخت</h1>
+    <p class="payment-demo-note">این پرداخت شبیه‌سازی است؛ هیچ شماره کارت یا اطلاعات بانکی وارد نکنید و وجهی برداشت نمی‌شود.</p>
+    <p>سفارش شماره {{ order.pk }} — {{ order.recipient }}</p><p class="product-price">مبلغ قابل پرداخت: {{ order.total_price }} تومان</p>
     <form method="post">{% csrf_token %}{{ form.non_field_errors }}{{ form.token }}{{ form.token.errors }}{{ form.result.errors }}
-    <div class="payment-actions"><button class="product-link" name="result" value="success" type="submit">شبیه‌سازی پرداخت موفق</button><button class="product-link secondary-button" name="result" value="failed" type="submit">شبیه‌سازی خطا</button><button class="remove-button" name="result" value="cancel" type="submit">انصراف و بازگشت به سفارش</button></div>
+    <div class="gateway-options"><h2>انتخاب درگاه پرداخت</h2>{{ form.gateway }}{{ form.gateway.errors }}<small class="payment-demo-note">گزینه‌ها نمایشی‌اند و اتصال واقعی به این سرویس‌ها برقرار نیست.</small></div>
+    <div class="payment-actions"><button class="product-link" name="result" value="success" type="submit">پرداخت</button><button class="product-link secondary-button" name="result" value="failed" type="submit">بررسی حالت ناموفق</button><button class="remove-button" name="result" value="cancel" type="submit">انصراف و بازگشت به سفارش</button></div>
     </form><p><a href="{% url 'store:order_detail' order.pk %}">مشاهده سفارش بدون پرداخت</a></p>
 </section></div></div>
 {% endblock %}
