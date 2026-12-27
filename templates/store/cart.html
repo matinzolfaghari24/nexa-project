@@ -19,6 +19,7 @@
         <p>سبد خرید شما خالی است.</p>
     {% endfor %}
     <p class="product-price">جمع کل: {{ total }} تومان</p>
+    {% if items %}<p><a class="product-link" href="{% url 'store:checkout' %}">ادامه و ثبت سفارش</a></p>{% endif %}
     <a class="product-link" href="{% url 'store:products' %}">ادامه مشاهده محصولات</a>
 </div>
 {% endblock %}

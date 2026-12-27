@@ -42,6 +42,7 @@
             <a href="{% url 'store:favorites' %}">علاقه‌مندی‌ها</a>
             <a href="{% url 'store:cart' %}">سبد خرید</a>
             {% if user.is_authenticated %}
+                <a href="{% url 'store:orders' %}">سفارش‌های من</a>
                 <a class="profile-nav" href="{% url 'core:profile' %}">
                     {% if user.profile.avatar %}<img class="nav-avatar" src="{{ user.profile.avatar.url }}" alt="عکس پروفایل">{% endif %}
                     پروفایل {{ user.username }}

@@ -220,3 +220,8 @@ button.product-link { border: 0; font: inherit; cursor: pointer; }
 .search-result img { width: 48px; height: 48px; object-fit: contain; }
 .search-result span { flex: 1; overflow-wrap: anywhere; }
 .search-result small { color: #666; }
+
+.order-table-wrapper { overflow-x: auto; }
+.order-table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+.order-table th, .order-table td { border: 1px solid #ddd; padding: 12px; text-align: right; }
+.errorlist { color: #b3261e; }
