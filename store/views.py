@@ -3,9 +3,12 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.contrib.auth.models import User
 from django.contrib.auth import login, authenticate, logout
-from .models import Product, CartItem, ProductLike
+from .models import Product, CartItem, ProductLike, Order
+from .forms import CheckoutForm
+from .orders import checkout_signature, place_order
+from django.core.exceptions import ValidationError
 from django.contrib.auth.decorators import login_required
-from django.views.decorators.http import require_POST, require_GET
+from django.views.decorators.http import require_POST, require_GET, require_http_methods
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.urls import reverse
 from django.db.models import F, Q
@@ -181,3 +184,35 @@ def product_search(request):
         for product in products
     ]
     return JsonResponse({'results': results})
+
+
+@login_required(login_url='store:login')
+@require_http_methods(['GET', 'POST'])
+def checkout(request):
+    items = list(CartItem.objects.filter(user=request.user).select_related('product').order_by('pk'))
+    form = CheckoutForm(request.POST if request.method == 'POST' else None,
+                        initial={'checkout': checkout_signature(request.user, items)})
+    if request.method == 'POST' and form.is_valid():
+        try:
+            order = place_order(request.user, form.cleaned_data)
+        except ValidationError as error:
+            form.add_error(None, error)
+        else:
+            return redirect('store:order_detail', pk=order.pk)
+    return render(request, 'store/checkout.html', {
+        'form': form, 'items': items, 'total': sum(item.total_price for item in items),
+    })
+
+
+@login_required(login_url='store:login')
+@require_GET
+def order_list(request):
+    orders = Order.objects.filter(user=request.user).prefetch_related('details')
+    return render(request, 'store/orders.html', {'orders': orders})
+
+
+@login_required(login_url='store:login')
+@require_GET
+def order_detail(request, pk):
+    order = get_object_or_404(Order.objects.prefetch_related('details'), pk=pk, user=request.user)
+    return render(request, 'store/order_detail.html', {'order': order})

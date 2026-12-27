@@ -1,4 +1,6 @@
 from django.db import models
+from django.conf import settings
+from uuid import uuid4
 
 
 class Product(models.Model):
@@ -56,3 +58,52 @@ class ProductLike(models.Model):
 
     def __str__(self):
         return f'{self.user} - {self.product}'
+
+
+class Order(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='orders')
+    recipient = models.CharField('نام گیرنده', max_length=150)
+    phone = models.CharField('شماره تماس', max_length=11)
+    address = models.TextField('آدرس')
+    postal_code = models.CharField('کد پستی', max_length=10)
+    created_at = models.DateTimeField('زمان ثبت', auto_now_add=True)
+    paid_at = models.DateTimeField('زمان پرداخت', null=True, blank=True, editable=False)
+    checkout_token = models.UUIDField(default=uuid4, unique=True, editable=False)
+    products = models.ManyToManyField(Product, through='OrderDetail', related_name='orders')
+
+    @property
+    def is_paid(self):
+        return self.paid_at is not None
+
+    @property
+    def total_price(self):
+        return sum(detail.total_price for detail in self.details.all())
+
+    def __str__(self):
+        return f'سفارش {self.pk}'
+
+    class Meta:
+        ordering = ['-created_at', '-id']
+        verbose_name = 'سفارش'
+        verbose_name_plural = 'سفارش‌ها'
+
+
+class OrderDetail(models.Model):
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name='details')
+    product = models.ForeignKey(Product, on_delete=models.SET_NULL, null=True, blank=True)
+    product_name = models.CharField('نام محصول هنگام سفارش', max_length=150)
+    quantity = models.PositiveIntegerField('تعداد')
+    price = models.PositiveBigIntegerField('قیمت واحد هنگام سفارش')
+
+    @property
+    def total_price(self):
+        return self.quantity * self.price
+
+    class Meta:
+        ordering = ['id']
+        verbose_name = 'جزئیات سفارش'
+        verbose_name_plural = 'جزئیات سفارش'
+        constraints = [
+            models.CheckConstraint(condition=models.Q(quantity__gte=1), name='order_quantity_positive'),
+            models.UniqueConstraint(fields=['order', 'product'], name='unique_order_product'),
+        ]

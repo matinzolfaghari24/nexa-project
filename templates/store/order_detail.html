@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}سفارش {{ order.pk }} | {{ site_settings.name }}{% endblock %}
+{% block content %}
+<div class="products-container"><article class="product-card">
+    <h1>{% if order.is_paid %}فاکتور{% else %}پیش‌فاکتور{% endif %} سفارش {{ order.pk }}</h1>
+    <p>زمان ثبت: {{ order.created_at|date:"Y/m/d H:i" }}</p>
+    {% if order.is_paid %}<p>پرداخت‌شده — زمان تأیید پرداخت: {{ order.paid_at|date:"Y/m/d H:i" }}</p>
+    {% else %}<p>پرداخت‌نشده — این پیش‌فاکتور به معنی پرداخت نیست. تأیید پرداخت توسط مدیر انجام می‌شود.</p>{% endif %}
+    <p>گیرنده: {{ order.recipient }} — تماس: {{ order.phone }} — کد پستی: {{ order.postal_code }}</p>
+    <p>آدرس: {{ order.address }}</p>
+    <div class="order-table-wrapper"><table class="order-table">
+        <thead><tr><th>محصول</th><th>تعداد</th><th>قیمت واحد (تومان)</th><th>جمع (تومان)</th></tr></thead>
+        <tbody>{% for detail in order.details.all %}<tr><td>{{ detail.product_name }}</td><td>{{ detail.quantity }}</td><td>{{ detail.price }}</td><td>{{ detail.total_price }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    <p class="product-price">جمع کل: {{ order.total_price }} تومان</p>
+    <p>هزینه ارسال در این نسخه محاسبه نشده است.</p>
+    <a href="{% url 'store:orders' %}">بازگشت به سفارش‌های من</a>
+</article></div>
+{% endblock %}

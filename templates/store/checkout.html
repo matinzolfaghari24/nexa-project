@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}پیش‌فاکتور | {{ site_settings.name }}{% endblock %}
+{% block content %}
+<div class="page-container"><section class="product-card">
+    <h1>پیش‌فاکتور و اطلاعات گیرنده</h1>
+    <p>پرداخت آنلاین فعال نیست. تأیید پرداخت فقط توسط مدیر انجام می‌شود. هزینه ارسال در این نسخه محاسبه نمی‌شود.</p>
+    {% for item in items %}
+        <p>{{ item.product.name }} — تعداد: {{ item.quantity }} — قیمت واحد: {{ item.product.price }} — جمع: {{ item.total_price }} تومان</p>
+        {% if not item.product.is_available %}<p class="form-error">این محصول ناموجود است.</p>{% endif %}
+    {% empty %}<p>سبد خرید شما خالی است.</p>{% endfor %}
+    <p class="product-price">جمع کل: {{ total }} تومان</p>
+    {{ form.non_field_errors }}
+    {% if items %}
+    <form method="post" class="checkout-form">
+        {% csrf_token %}
+        {{ form.checkout }}
+        {% for field in form.visible_fields %}
+        <div class="form-group">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>
+        {% endfor %}
+        {{ form.checkout.errors }}
+        <button type="submit" class="product-link">ثبت سفارش و دریافت پیش‌فاکتور</button>
+    </form>
+    {% endif %}
+    <p><a href="{% url 'store:checkout' %}">تازه‌سازی پیش‌فاکتور</a> | <a href="{% url 'store:cart' %}">بازگشت به سبد</a></p>
+</section></div>
+{% endblock %}
