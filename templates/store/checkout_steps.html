@@ -1,0 +1,6 @@
+<nav class="checkout-steps" aria-label="مراحل خرید">
+    <a href="{% url 'store:checkout' %}" {% if step == 'delivery' %}aria-current="step"{% endif %}>۱. روش دریافت</a>
+    <a href="{% url 'store:checkout_address' %}" {% if step == 'address' %}aria-current="step"{% endif %}>۲. آدرس ارسال <small>(غیرحضوری)</small></a>
+    <a href="{% url 'store:checkout_review' %}" {% if step == 'review' %}aria-current="step"{% endif %}>۳. پیش‌فاکتور</a>
+    <span {% if step == 'payment' %}aria-current="step"{% endif %}>۴. پرداخت آزمایشی</span>
+</nav>

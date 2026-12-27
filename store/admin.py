@@ -34,9 +34,11 @@ class OrderDetailInline(admin.TabularInline):
 
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):
-    list_display = ['id', 'user', 'recipient', 'created_at', 'paid_at', 'total_price']
-    list_filter = ['paid_at', 'created_at']
-    readonly_fields = ['user', 'recipient', 'phone', 'address', 'postal_code', 'created_at', 'paid_at', 'checkout_token', 'total_price']
+    list_display = ['id', 'user', 'recipient', 'status', 'created_at', 'paid_at', 'total_price']
+    list_filter = ['status', 'paid_at', 'created_at']
+    list_editable = ['status']
+    search_fields = ['recipient', 'user__username', 'phone']
+    readonly_fields = ['user', 'recipient', 'phone', 'address', 'postal_code', 'created_at', 'paid_at', 'payment_is_demo', 'delivery_method', 'checkout_token', 'total_price']
     exclude = ['products']
     inlines = [OrderDetailInline]
     actions = ['confirm_payment']

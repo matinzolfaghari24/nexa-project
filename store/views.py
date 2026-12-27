@@ -1,11 +1,12 @@
+from django.utils import timezone
 from django.http import JsonResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.contrib.auth.models import User
 from django.contrib.auth import login, authenticate, logout
-from .models import Product, CartItem, ProductLike, Order
-from .forms import CheckoutForm
-from .orders import checkout_signature, place_order
+from .models import Product, CartItem, ProductLike, Order, Address
+from .forms import DeliveryForm, AddressForm, AddressSelectionForm, ReviewForm, DemoPaymentForm
+from .orders import checkout_signature, place_order, address_snapshot
 from django.core.exceptions import ValidationError
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST, require_GET, require_http_methods
@@ -189,19 +190,101 @@ def product_search(request):
 @login_required(login_url='store:login')
 @require_http_methods(['GET', 'POST'])
 def checkout(request):
+    draft = request.session.get('checkout_draft', {})
+    form = DeliveryForm(request.POST if request.method == 'POST' else None, initial=draft)
+    if request.method == 'POST' and form.is_valid():
+        request.session['checkout_draft'] = form.cleaned_data
+        if form.cleaned_data['delivery_method'] == Order.Delivery.PICKUP:
+            return redirect('store:checkout_review')
+        return redirect('store:checkout_address')
+    return render(request, 'store/checkout_delivery.html', {'form': form})
+
+
+@login_required(login_url='store:login')
+@require_http_methods(['GET', 'POST'])
+def checkout_address(request):
+    draft = request.session.get('checkout_draft', {})
+    if draft.get('delivery_method') not in [Order.Delivery.POST, Order.Delivery.COURIER]:
+        return redirect('store:checkout')
+    form = AddressSelectionForm(request.user, request.POST if request.method == 'POST' else None,
+                                initial={'address': draft.get('address_id')})
+    if request.method == 'POST' and form.is_valid():
+        request.session['checkout_draft'] = {**draft, 'address_id': form.cleaned_data['address'].pk}
+        return redirect('store:checkout_review')
+    return render(request, 'store/checkout_address.html', {'form': form, 'addresses': form.fields['address'].queryset})
+
+
+@login_required(login_url='store:login')
+@require_http_methods(['GET', 'POST'])
+def checkout_review(request):
     items = list(CartItem.objects.filter(user=request.user).select_related('product').order_by('pk'))
-    form = CheckoutForm(request.POST if request.method == 'POST' else None,
-                        initial={'checkout': checkout_signature(request.user, items)})
+    draft = request.session.get('checkout_draft', {})
+    delivery = None
+    if request.method == 'GET':
+        if draft.get('delivery_method') == Order.Delivery.PICKUP and draft.get('recipient') and draft.get('phone'):
+            delivery = {**draft, 'address': 'دریافت حضوری؛ هماهنگی محل و زمان با فروشگاه', 'postal_code': ''}
+        elif draft.get('delivery_method') in [Order.Delivery.POST, Order.Delivery.COURIER]:
+            address = Address.objects.filter(user=request.user, pk=draft.get('address_id')).first()
+            if not address:
+                return redirect('store:checkout_address')
+            delivery = address_snapshot(address, draft['delivery_method'])
+        else:
+            return redirect('store:checkout')
+    form = ReviewForm(request.POST if request.method == 'POST' else None,
+                      initial={'checkout': checkout_signature(request.user, items, delivery)})
     if request.method == 'POST' and form.is_valid():
         try:
             order = place_order(request.user, form.cleaned_data)
         except ValidationError as error:
             form.add_error(None, error)
         else:
+            return redirect('store:payment', pk=order.pk)
+    return render(request, 'store/checkout.html', {'form': form, 'items': items, 'delivery': delivery,
+        'total': sum(item.total_price for item in items)})
+
+
+@login_required(login_url='store:login')
+@require_http_methods(['GET', 'POST'])
+def addresses(request, pk=None):
+    address = get_object_or_404(Address, pk=pk, user=request.user) if pk else None
+    form = AddressForm(request.POST if request.method == 'POST' else None, instance=address)
+    if request.method == 'POST' and form.is_valid():
+        address = form.save(commit=False)
+        address.user = request.user
+        address.save()
+        messages.success(request, 'آدرس ذخیره شد.')
+        return redirect('store:addresses')
+    return render(request, 'store/addresses.html', {'form': form, 'addresses': Address.objects.filter(user=request.user), 'editing': address})
+
+
+@login_required(login_url='store:login')
+@require_POST
+def delete_address(request, pk):
+    get_object_or_404(Address, pk=pk, user=request.user).delete()
+    messages.success(request, 'آدرس حذف شد؛ سفارش‌های قبلی تغییری نمی‌کنند.')
+    return redirect('store:addresses')
+
+
+@login_required(login_url='store:login')
+@require_http_methods(['GET', 'POST'])
+def payment(request, pk):
+    order = get_object_or_404(Order, pk=pk, user=request.user)
+    if order.is_paid or order.status == Order.Status.CANCELLED:
+        return redirect('store:order_detail', pk=order.pk)
+    form = DemoPaymentForm(request.POST if request.method == 'POST' else None,
+                           initial={'token': order.checkout_token})
+    if request.method == 'POST' and form.is_valid():
+        if form.cleaned_data['token'] != order.checkout_token:
+            form.add_error(None, 'درخواست پرداخت نامعتبر است.')
+        else:
+            if form.cleaned_data['result'] == 'success':
+                Order.objects.filter(pk=order.pk, user=request.user, paid_at__isnull=True).exclude(
+                    status=Order.Status.CANCELLED).update(paid_at=timezone.now(), payment_is_demo=True)
+                messages.success(request, 'پرداخت شبیه‌سازی‌شده موفق بود؛ هیچ وجه واقعی دریافت نشد.')
+            else:
+                messages.error(request, 'پرداخت آزمایشی انجام نشد؛ می‌توانید دوباره تلاش کنید.')
             return redirect('store:order_detail', pk=order.pk)
-    return render(request, 'store/checkout.html', {
-        'form': form, 'items': items, 'total': sum(item.total_price for item in items),
-    })
+    return render(request, 'store/payment.html', {'order': order, 'form': form})
 
 
 @login_required(login_url='store:login')

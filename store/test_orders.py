@@ -7,8 +7,8 @@ from django.db import IntegrityError, transaction
 from django.test import TestCase, Client, RequestFactory
 from django.urls import reverse
 from .admin import OrderAdmin
-from .models import Product, CartItem, Order, OrderDetail
-from .orders import checkout_signature, place_order
+from .models import Product, CartItem, Order, OrderDetail, Address
+from .orders import checkout_signature, place_order, address_snapshot
 
 
 class OrderTests(TestCase):
@@ -18,9 +18,14 @@ class OrderTests(TestCase):
         self.product = Product.objects.create(name='محصول سفارش', category='تست', description='تست', price=1000)
         self.item = CartItem.objects.create(user=self.user, product=self.product, quantity=3)
         self.client.force_login(self.user)
-        self.checkout_url = reverse('store:checkout')
+        self.checkout_url = reverse('store:checkout_review')
+        self.address = Address.objects.create(user=self.user, title='خانه', recipient='خریدار نمونه',
+            phone='09123456789', postal_code='1234567890', address='تهران، آدرس آزمایشی')
+        session = self.client.session
+        session['checkout_draft'] = {'delivery_method': 'post', 'address_id': self.address.pk}
+        session.save()
         self.data = {'recipient': 'خریدار نمونه', 'phone': '09123456789', 'postal_code': '1234567890',
-                     'address': 'تهران، آدرس آزمایشی', 'checkout': checkout_signature(self.user, [self.item])}
+                     'address': 'تهران، آدرس آزمایشی', 'checkout': checkout_signature(self.user, [self.item], address_snapshot(self.address, 'post'))}
 
     def test_checkout_preview_and_order_creation(self):
         response = self.client.get(self.checkout_url)
@@ -30,7 +35,7 @@ class OrderTests(TestCase):
         self.data['checkout'] = response.context['form'].initial['checkout']
         response = self.client.post(self.checkout_url, self.data)
         order = Order.objects.get()
-        self.assertRedirects(response, reverse('store:order_detail', args=[order.pk]))
+        self.assertRedirects(response, reverse('store:payment', args=[order.pk]))
         detail = order.details.get()
         self.assertEqual(detail.product_id, self.product.pk)
         self.assertEqual(detail.quantity, 3)
@@ -39,7 +44,7 @@ class OrderTests(TestCase):
         self.assertFalse(order.is_paid)
         self.assertIsNotNone(order.created_at)
         self.assertFalse(CartItem.objects.filter(user=self.user).exists())
-        self.assertContains(self.client.get(response.url), 'پیش‌فاکتور سفارش')
+        self.assertContains(self.client.get(reverse('store:order_detail', args=[order.pk])), 'پیش‌فاکتور سفارش')
 
     def test_duplicate_submission_does_not_duplicate_or_clear_new_cart(self):
         first = self.client.post(self.checkout_url, self.data)
@@ -99,7 +104,7 @@ class OrderTests(TestCase):
             place_order(self.other, self.data)
 
     def test_validation_and_tampered_signature(self):
-        for changes in [{'phone': '123'}, {'postal_code': '123'}, {'recipient': ''}, {'address': ''}, {'checkout': 'tampered'}]:
+        for changes in [{'checkout': ''}, {'checkout': 'tampered'}]:
             response = self.client.post(self.checkout_url, {**self.data, **changes})
             self.assertEqual(response.status_code, 200)
             self.assertTrue(response.context['form'].errors)
@@ -120,7 +125,7 @@ class OrderTests(TestCase):
         self.assertEqual(client.post(self.checkout_url, self.data).status_code, 403)
         self.assertEqual(self.client.delete(self.checkout_url).status_code, 405)
         self.assertFalse(Order.objects.exists())
-        client.get(self.checkout_url)
+        client.get(reverse('store:checkout'))
         token = client.cookies['csrftoken'].value
         self.assertEqual(client.post(self.checkout_url, {**self.data, 'csrfmiddlewaretoken': token}).status_code, 302)
 

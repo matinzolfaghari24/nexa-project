@@ -1,83 +1,49 @@
 {% load static %}
-
 <!DOCTYPE html>
 <html lang="fa" dir="rtl" class="mdui-theme-light">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
+    <meta name="theme-color" content="{{ site_settings.primary_color }}">
     <title>{% block title %}{{ site_settings.name }}{% endblock %}</title>
-
     <link rel="stylesheet" href="https://unpkg.com/mdui@2/mdui.css">
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
-
-    {% if site_settings.favicon %}
-        <link rel="icon" href="{{ site_settings.favicon.url }}">
-    {% endif %}
+    {% if site_settings.favicon %}<link rel="icon" href="{{ site_settings.favicon.url }}">{% endif %}
     <script src="https://unpkg.com/mdui@2/mdui.global.js"></script>
-    <script>
-        if (window.mdui) mdui.setColorScheme('{{ site_settings.primary_color|escapejs }}');
-    </script>
+    <script>if (window.mdui) mdui.setColorScheme('{{ site_settings.primary_color|escapejs }}');</script>
 </head>
-
 <body>
-
+    <a class="skip-link" href="#main-content">رفتن به محتوای اصلی</a>
+    <div class="topbar"><span>انتخاب‌های تازه برای زندگی دیجیتال</span><a href="{% url 'store:contact' %}">همراه شما هستیم ↗</a></div>
     <header class="header">
-
         <a href="{% url 'store:about' %}" class="logo">
-            {% if site_settings.logo %}
-                <img class="site-logo" src="{{ site_settings.logo.url }}" alt="لوگوی {{ site_settings.name }}">
-            {% endif %}
-            <span class="site-brand-text">
-                <span>{{ site_settings.name }}</span>
-                {% if site_settings.tagline %}<span class="site-tagline">{{ site_settings.tagline }}</span>{% endif %}
-            </span>
+            {% if site_settings.logo %}<img class="site-logo" src="{{ site_settings.logo.url }}" alt="لوگوی {{ site_settings.name }}">{% else %}<span class="brand-mark" aria-hidden="true">N<span>✦</span></span>{% endif %}
+            <span class="site-brand-text"><span>{{ site_settings.name }}</span>{% if site_settings.tagline %}<span class="site-tagline">{{ site_settings.tagline }}</span>{% endif %}</span>
         </a>
-
-        <nav>
-            <a href="{% url 'store:about' %}">درباره ما</a>
-            <a href="{% url 'store:products' %}">محصولات</a>
-            <a href="{% url 'store:contact' %}">تماس با ما</a>
-            <a href="{% url 'store:favorites' %}">علاقه‌مندی‌ها</a>
-            <a href="{% url 'store:cart' %}">سبد خرید</a>
+        <div class="header-links">
+            <a class="header-cart" href="{% url 'store:cart' %}">سبد خرید <span aria-hidden="true">↗</span></a>
             {% if user.is_authenticated %}
-                <a href="{% url 'store:orders' %}">سفارش‌های من</a>
-                <a class="profile-nav" href="{% url 'core:profile' %}">
-                    {% if user.profile.avatar %}<img class="nav-avatar" src="{{ user.profile.avatar.url }}" alt="عکس پروفایل">{% endif %}
-                    پروفایل {{ user.username }}
-                </a>
-                <form class="logout-form" method="post" action="{% url 'store:logout' %}">
-                    {% csrf_token %}
-                    <button class="logout-button" type="submit">خروج</button>
-                </form>
+                <a class="profile-nav" href="{% url 'core:profile' %}">{% if user.profile.avatar %}<img class="nav-avatar" src="{{ user.profile.avatar.url }}" alt="عکس پروفایل">{% endif %}پروفایل {{ user.username }}</a>
+                <form class="logout-form" method="post" action="{% url 'store:logout' %}">{% csrf_token %}<button class="logout-button" type="submit">خروج</button></form>
             {% else %}
-            <a href="{% url 'store:login' %}">ورود</a>
-            <a href="{% url 'store:register' %}">ثبت‌نام</a>
+                <a href="{% url 'store:login' %}">ورود</a><a class="join-link" href="{% url 'store:register' %}">ساخت حساب</a>
             {% endif %}
-        </nav>
-
-    </header>
-
-    {% if messages %}
-        <div class="messages">
-            {% for message in messages %}
-                <mdui-card class="message-card">
-                    {{ message }}
-                </mdui-card>
-            {% endfor %}
         </div>
-    {% endif %}
-
-    <main>
-        {% block content %}
-        {% endblock %}
-    </main>
-
+    </header>
+    <nav class="main-nav" aria-label="منوی اصلی">
+        <a {% if request.resolver_match.url_name == 'about' %}aria-current="page"{% endif %} href="{% url 'store:about' %}">خانه و داستان ما</a>
+        <a {% if request.resolver_match.url_name == 'products' %}aria-current="page"{% endif %} href="{% url 'store:products' %}">همه محصولات</a>
+        <a {% if request.resolver_match.url_name == 'favorites' %}aria-current="page"{% endif %} href="{% url 'store:favorites' %}">علاقه‌مندی‌ها</a>
+        {% if user.is_authenticated %}<a {% if request.resolver_match.url_name == 'orders' %}aria-current="page"{% endif %} href="{% url 'store:orders' %}">سفارش‌های من</a><a href="{% url 'store:addresses' %}">آدرس‌های من</a>{% endif %}
+        <a {% if request.resolver_match.url_name == 'contact' %}aria-current="page"{% endif %} href="{% url 'store:contact' %}">تماس با ما</a>
+        <span class="nav-caption">تکنولوژی، به سبک شما.</span>
+    </nav>
+    {% if messages %}<div class="messages">{% for message in messages %}<div class="message-card {{ message.tags }}" role="status">{{ message }}</div>{% endfor %}</div>{% endif %}
+    <main id="main-content">{% block content %}{% endblock %}</main>
     <footer class="footer">
-        <p>© 2026 {{ site_settings.name }} - تمامی حقوق محفوظ است.</p>
+        <div class="footer-main"><div><strong>{{ site_settings.name }}</strong><p>{{ site_settings.tagline }}</p></div><div class="footer-links"><a href="{% url 'store:products' %}">کشف محصولات</a><a href="{% url 'store:contact' %}">ارتباط با ما</a><a href="{% url 'store:cart' %}">سبد خرید</a></div><span class="footer-symbol" aria-hidden="true">✦</span></div>
+        <div class="footer-bottom"><span>© {% now 'Y' %} {{ site_settings.name }} — تمامی حقوق محفوظ است.</span><span>ساخته‌شده برای یک تجربه ساده‌تر</span></div>
     </footer>
-
     <script src="{% static 'js/likes.js' %}" defer></script>
     {% block scripts %}{% endblock %}
 </body>

@@ -1,25 +1,24 @@
 {% extends 'base.html' %}
+{% load static %}
 {% block title %}سبد خرید | {{ site_settings.name }}{% endblock %}
 {% block content %}
 <div class="products-container">
-    <h1 class="page-title">سبد خرید شما</h1>
+    <span class="eyebrow">یک قدم تا ثبت سفارش</span><h1 class="page-title">سبد خرید شما</h1>
+    <div class="cart-layout"><div>
     {% for item in items %}
-        <article class="product-card cart-row">
-            <h2><a href="{% url 'store:product_detail' item.product.pk %}">{{ item.product.name }}</a></h2>
-            <p>قیمت واحد: {{ item.product.price }} تومان</p>
-            <p>تعداد: {{ item.quantity }}</p>
-            <p class="product-price">جمع این محصول: {{ item.total_price }} تومان</p>
-            {% if not item.product.is_available %}<p>این محصول در حال حاضر ناموجود است.</p>{% endif %}
-            <form method="post" action="{% url 'store:remove_from_cart' item.pk %}">
-                {% csrf_token %}
-                <button class="product-link" type="submit">حذف از سبد</button>
-            </form>
+        <article class="product-card cart-row cart-item">
+            {% if item.product.image %}<img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">{% else %}<img src="{% static 'images/no-image.png' %}" alt="تصویر موجود نیست">{% endif %}
+            <div class="cart-item-info"><p class="product-category">{{ item.product.category }}</p><h2><a href="{% url 'store:product_detail' item.product.pk %}">{{ item.product.name }}</a></h2>
+                <p>قیمت واحد: {{ item.product.price }} تومان</p><p>تعداد: <strong>{{ item.quantity }}</strong></p>
+                {% if not item.product.is_available %}<p class="form-error">این محصول در حال حاضر ناموجود است.</p>{% endif %}
+                <form method="post" action="{% url 'store:remove_from_cart' item.pk %}">{% csrf_token %}<button class="remove-button" type="submit">حذف از سبد ×</button></form>
+            </div><p class="product-price">{{ item.total_price }} <small>تومان</small></p>
         </article>
     {% empty %}
-        <p>سبد خرید شما خالی است.</p>
+        <div class="empty-state"><span aria-hidden="true">◇</span><h2>سبد خرید شما خالی است.</h2><p>انتخاب‌های بعدی شما در صفحه محصولات منتظرند.</p><a class="product-link" href="{% url 'store:products' %}">کشف محصولات ←</a></div>
     {% endfor %}
-    <p class="product-price">جمع کل: {{ total }} تومان</p>
-    {% if items %}<p><a class="product-link" href="{% url 'store:checkout' %}">ادامه و ثبت سفارش</a></p>{% endif %}
-    <a class="product-link" href="{% url 'store:products' %}">ادامه مشاهده محصولات</a>
+    </div><aside class="product-card cart-summary"><span class="eyebrow">خلاصه خرید</span><h2>انتخاب‌های شما</h2><p>جمع کل:</p><p class="product-price">{{ total }} تومان</p><p class="summary-note">هزینه ارسال در این نسخه محاسبه نمی‌شود. پرداخت آنلاین فعال نیست.</p>
+    {% if items %}<a class="product-link" href="{% url 'store:checkout' %}">ادامه و ثبت سفارش ←</a>{% endif %}
+    <a class="text-link" href="{% url 'store:products' %}">ادامه مشاهده محصولات</a></aside></div>
 </div>
 {% endblock %}
