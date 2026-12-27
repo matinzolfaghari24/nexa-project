@@ -38,7 +38,7 @@ class OrderAdmin(admin.ModelAdmin):
     list_filter = ['status', 'paid_at', 'created_at']
     list_editable = ['status']
     search_fields = ['recipient', 'user__username', 'phone']
-    readonly_fields = ['user', 'recipient', 'phone', 'address', 'postal_code', 'created_at', 'paid_at', 'payment_is_demo', 'delivery_method', 'checkout_token', 'total_price']
+    readonly_fields = ['user', 'buyer_first_name', 'buyer_last_name', 'payment_gateway', 'recipient', 'phone', 'address', 'postal_code', 'created_at', 'paid_at', 'payment_is_demo', 'delivery_method', 'checkout_token', 'total_price']
     exclude = ['products']
     inlines = [OrderDetailInline]
     actions = ['confirm_payment']

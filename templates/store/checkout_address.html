@@ -6,7 +6,7 @@
 <div class="page-container"><section class="product-card">
 <span class="eyebrow">مرحله دوم</span><h1>آدرس دریافت سفارش</h1>
 {% if addresses %}
-<form method="post">{% csrf_token %}{{ form.as_p }}<button class="product-link" type="submit">مشاهده پیش‌فاکتور ←</button></form>
+<form method="post" data-step-form><div class="ajax-form-errors" role="alert"></div>{% csrf_token %}{{ form.as_p }}<button class="product-link" type="submit">مشاهده پیش‌فاکتور ←</button></form>
 <div class="address-preview-list">{% for address in addresses %}<div class="address-preview"><strong>{{ address.title }} — {{ address.recipient }}</strong><p>{{ address.address }}</p><small>{{ address.phone }} · {{ address.postal_code }}</small></div>{% endfor %}</div>
 {% else %}<p>هنوز آدرسی ذخیره نکرده‌اید. ابتدا یک آدرس اضافه کنید، سپس به این مرحله برگردید.</p>{% endif %}
 <p><a class="product-link" href="{% url 'store:addresses' %}">افزودن یا مدیریت آدرس‌ها</a></p>

@@ -34,6 +34,8 @@ def place_order(user, data):
     existing = Order.objects.filter(user=user, checkout_token=payload['token']).first()
     if existing:
         return existing
+    if not user.first_name.strip() or not user.last_name.strip():
+        raise ValidationError('ابتدا نام و نام خانوادگی خریدار را تکمیل کنید.')
     delivery = payload.get('delivery')
     if not delivery:
         raise ValidationError('ابتدا روش دریافت و آدرس را انتخاب کنید.')
@@ -53,6 +55,7 @@ def place_order(user, data):
     if cart_snapshot(items) != payload['items']:
         raise ValidationError('سبد خرید یا قیمت محصولات تغییر کرده است؛ پیش‌فاکتور را دوباره بررسی کنید.')
     order = Order.objects.create(user=user, checkout_token=payload['token'],
+                                 buyer_first_name=user.first_name.strip(), buyer_last_name=user.last_name.strip(),
                                  delivery_method=data.get('delivery_method', Order.Delivery.POST),
                                  **{key: data[key] for key in ['recipient', 'phone', 'address', 'postal_code']})
     OrderDetail.objects.bulk_create([

@@ -73,6 +73,14 @@ class Order(models.Model):
         POST = 'post', 'ارسال با پست'
         COURIER = 'courier', 'ارسال با پیک'
 
+    class Gateway(models.TextChoices):
+        MELLAT = 'mellat', 'بانک ملت'
+        SAMAN = 'saman', 'سامان'
+        ZARINPAL = 'zarinpal', 'زرین‌پال'
+
+    buyer_first_name = models.CharField('نام خریدار', max_length=150, blank=True, default='')
+    buyer_last_name = models.CharField('نام خانوادگی خریدار', max_length=150, blank=True, default='')
+    payment_gateway = models.CharField('درگاه انتخاب‌شده', max_length=20, choices=Gateway.choices, blank=True, default='')
     delivery_method = models.CharField('روش دریافت', max_length=12, choices=Delivery.choices, default=Delivery.POST)
     payment_is_demo = models.BooleanField('پرداخت شبیه‌سازی‌شده', default=False, editable=False)
     status = models.CharField('وضعیت سفارش', max_length=20, choices=Status.choices, default=Status.REGISTERED)

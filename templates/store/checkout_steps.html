@@ -1,6 +1,7 @@
 <nav class="checkout-steps" aria-label="مراحل خرید">
-    <a href="{% url 'store:checkout' %}" {% if step == 'delivery' %}aria-current="step"{% endif %}>۱. روش دریافت</a>
-    <a href="{% url 'store:checkout_address' %}" {% if step == 'address' %}aria-current="step"{% endif %}>۲. آدرس ارسال <small>(غیرحضوری)</small></a>
-    <a href="{% url 'store:checkout_review' %}" {% if step == 'review' %}aria-current="step"{% endif %}>۳. پیش‌فاکتور</a>
-    <span {% if step == 'payment' %}aria-current="step"{% endif %}>۴. پرداخت آزمایشی</span>
+    <a data-step-link href="{% url 'store:checkout' %}" {% if step == 'delivery' %}aria-current="step"{% endif %}>۱. روش دریافت</a>
+    {% if not user.first_name or not user.last_name or step == 'buyer' %}<a data-step-link href="{% url 'store:checkout_buyer' %}" {% if step == 'buyer' %}aria-current="step"{% endif %}>اطلاعات خریدار</a>{% endif %}
+    <a data-step-link href="{% url 'store:checkout_address' %}" {% if step == 'address' %}aria-current="step"{% endif %}>۲. آدرس ارسال <small>(غیرحضوری)</small></a>
+    <a data-step-link href="{% url 'store:checkout_review' %}" {% if step == 'review' %}aria-current="step"{% endif %}>۳. پیش‌فاکتور</a>
+    <span {% if step == 'payment' %}aria-current="step"{% endif %}>۴. پرداخت</span>
 </nav>

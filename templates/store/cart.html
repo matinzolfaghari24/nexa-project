@@ -6,19 +6,24 @@
     <span class="eyebrow">یک قدم تا ثبت سفارش</span><h1 class="page-title">سبد خرید شما</h1>
     <div class="cart-layout"><div>
     {% for item in items %}
-        <article class="product-card cart-row cart-item">
+        <article class="product-card cart-row cart-item" data-cart-row>
             {% if item.product.image %}<img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">{% else %}<img src="{% static 'images/no-image.png' %}" alt="تصویر موجود نیست">{% endif %}
             <div class="cart-item-info"><p class="product-category">{{ item.product.category }}</p><h2><a href="{% url 'store:product_detail' item.product.pk %}">{{ item.product.name }}</a></h2>
-                <p>قیمت واحد: {{ item.product.price }} تومان</p><p>تعداد: <strong>{{ item.quantity }}</strong></p>
+                <p>قیمت واحد: {{ item.product.price }} تومان</p>
+                <form class="quantity-form" method="post" action="{% url 'store:update_cart_quantity' item.pk %}" data-quantity-form>
+                    {% csrf_token %}<label for="quantity-{{ item.pk }}">تعداد</label>
+                    <div class="quantity-control"><button type="button" data-quantity-change="-1" aria-label="کاهش تعداد {{ item.product.name }}">−</button><input id="quantity-{{ item.pk }}" name="quantity" type="number" min="1" max="99" value="{{ item.quantity }}" data-saved="{{ item.quantity }}" aria-label="تعداد {{ item.product.name }}"><button type="button" data-quantity-change="1" aria-label="افزایش تعداد {{ item.product.name }}">+</button></div>
+                    <button class="quantity-save" type="submit">ثبت تعداد</button>
+                    <p class="inline-status" role="status" aria-live="polite"></p>
+                </form>
                 {% if not item.product.is_available %}<p class="form-error">این محصول در حال حاضر ناموجود است.</p>{% endif %}
-                <form method="post" action="{% url 'store:remove_from_cart' item.pk %}">{% csrf_token %}<button class="remove-button" type="submit">حذف از سبد ×</button></form>
-            </div><p class="product-price">{{ item.total_price }} <small>تومان</small></p>
+                <form data-remove-cart method="post" action="{% url 'store:remove_from_cart' item.pk %}">{% csrf_token %}<button class="remove-button" type="submit">حذف از سبد ×</button></form>
+            </div><p class="product-price"><span data-line-total>{{ item.total_price }}</span> <small>تومان</small></p>
         </article>
-    {% empty %}
-        <div class="empty-state"><span aria-hidden="true">◇</span><h2>سبد خرید شما خالی است.</h2><p>انتخاب‌های بعدی شما در صفحه محصولات منتظرند.</p><a class="product-link" href="{% url 'store:products' %}">کشف محصولات ←</a></div>
     {% endfor %}
-    </div><aside class="product-card cart-summary"><span class="eyebrow">خلاصه خرید</span><h2>انتخاب‌های شما</h2><p>جمع کل:</p><p class="product-price">{{ total }} تومان</p><p class="summary-note">هزینه ارسال در این نسخه محاسبه نمی‌شود. پرداخت آنلاین فعال نیست.</p>
-    {% if items %}<a class="product-link" href="{% url 'store:checkout' %}">ادامه و ثبت سفارش ←</a>{% endif %}
+        <div class="empty-state" data-cart-empty {% if items %}hidden{% endif %}><span aria-hidden="true">◇</span><h2>سبد خرید شما خالی است.</h2><p>انتخاب‌های بعدی شما در صفحه محصولات منتظرند.</p><a class="product-link" href="{% url 'store:products' %}">کشف محصولات ←</a></div>
+    </div><aside class="product-card cart-summary"><span class="eyebrow">خلاصه خرید</span><h2>انتخاب‌های شما</h2><p>جمع کل:</p><p class="product-price" aria-live="polite"><span data-cart-total>{{ total }}</span> تومان</p>
+    <a class="product-link" data-checkout-link {% if not items %}hidden{% endif %} href="{% url 'store:checkout' %}">ادامه و ثبت سفارش ←</a>
     <a class="text-link" href="{% url 'store:products' %}">ادامه مشاهده محصولات</a></aside></div>
 </div>
 {% endblock %}

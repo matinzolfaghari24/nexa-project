@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}اطلاعات خریدار | {{ site_settings.name }}{% endblock %}
+{% block content %}
+<div class="products-container">
+{% include 'store/checkout_steps.html' with step='buyer' %}
+<div class="page-container"><section class="product-card">
+    <span class="eyebrow">تکمیل حساب</span><h1>نام و نام خانوادگی خریدار</h1>
+    <form method="post" data-step-form>{% csrf_token %}
+        <div class="ajax-form-errors" role="alert">{{ form.non_field_errors }}</div>
+        {% for field in form %}<div class="form-group" data-field="{{ field.name }}">{{ field.label_tag }}{{ field }}<div class="field-errors">{{ field.errors }}</div></div>{% endfor %}
+        <button class="product-link" type="submit">ذخیره و ادامه ←</button>
+    </form>
+    <p><a data-step-link href="{% url 'store:checkout' %}">بازگشت به روش دریافت</a></p>
+</section></div></div>
+{% endblock %}
