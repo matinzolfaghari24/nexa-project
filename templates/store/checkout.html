@@ -1,26 +1,19 @@
 {% extends 'base.html' %}
 {% block title %}پیش‌فاکتور | {{ site_settings.name }}{% endblock %}
 {% block content %}
+<div class="products-container">
+{% include 'store/checkout_steps.html' with step='review' %}
 <div class="page-container"><section class="product-card">
-    <h1>پیش‌فاکتور و اطلاعات گیرنده</h1>
-    <p>پرداخت آنلاین فعال نیست. تأیید پرداخت فقط توسط مدیر انجام می‌شود. هزینه ارسال در این نسخه محاسبه نمی‌شود.</p>
+    <span class="eyebrow">قبل از پرداخت بررسی کنید</span><h1>پیش‌فاکتور سفارش</h1>
+    <p>درگاه بعدی صرفاً شبیه‌سازی است و وجه واقعی دریافت نمی‌کند. هزینه ارسال در این نسخه محاسبه نمی‌شود.</p>
+    {% if delivery %}<div class="address-preview"><p>روش دریافت: {% if delivery.delivery_method == 'pickup' %}دریافت حضوری{% elif delivery.delivery_method == 'post' %}ارسال با پست{% else %}ارسال با پیک{% endif %}</p><p>{{ delivery.recipient }} — {{ delivery.phone }}</p><p>{{ delivery.address }}</p>{% if delivery.postal_code %}<p>کد پستی: {{ delivery.postal_code }}</p>{% endif %}</div>{% endif %}
     {% for item in items %}
         <p>{{ item.product.name }} — تعداد: {{ item.quantity }} — قیمت واحد: {{ item.product.price }} — جمع: {{ item.total_price }} تومان</p>
         {% if not item.product.is_available %}<p class="form-error">این محصول ناموجود است.</p>{% endif %}
     {% empty %}<p>سبد خرید شما خالی است.</p>{% endfor %}
     <p class="product-price">جمع کل: {{ total }} تومان</p>
     {{ form.non_field_errors }}
-    {% if items %}
-    <form method="post" class="checkout-form">
-        {% csrf_token %}
-        {{ form.checkout }}
-        {% for field in form.visible_fields %}
-        <div class="form-group">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>
-        {% endfor %}
-        {{ form.checkout.errors }}
-        <button type="submit" class="product-link">ثبت سفارش و دریافت پیش‌فاکتور</button>
-    </form>
-    {% endif %}
-    <p><a href="{% url 'store:checkout' %}">تازه‌سازی پیش‌فاکتور</a> | <a href="{% url 'store:cart' %}">بازگشت به سبد</a></p>
-</section></div>
+    {% if items %}<form method="post">{% csrf_token %}{{ form.checkout }}{{ form.checkout.errors }}<button class="product-link" type="submit">تأیید سفارش و ورود به پرداخت آزمایشی ←</button></form>{% endif %}
+    <p><a href="{% url 'store:checkout_review' %}">تازه‌سازی پیش‌فاکتور</a> | <a href="{% url 'store:checkout' %}">تغییر روش دریافت</a> | <a href="{% url 'store:cart' %}">بازگشت به سبد</a></p>
+</section></div></div>
 {% endblock %}

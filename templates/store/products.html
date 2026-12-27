@@ -3,7 +3,8 @@
 {% block title %}محصولات | {{ site_settings.name }}{% endblock %}
 {% block content %}
 <div class="products-container">
-    <h1 class="page-title">محصولات ما</h1>
+    <span class="eyebrow">انتخاب بعدی شما اینجاست</span>
+    <h1 class="page-title catalog-title">دنیای دیجیتال، به انتخاب شما<span>✦</span></h1>
     <p class="page-description">برای مشاهده اطلاعات بیشتر، روی جزئیات محصول کلیک کنید.</p>
     <div class="product-search" data-search-url="{% url 'store:product_search' %}">
         <label for="product-search">جست‌وجوی محصول</label>
@@ -14,17 +15,17 @@
     </div>
     <div class="products-grid">
         {% for product in products %}
-        <article class="product-card">
+        <article class="product-card catalog-card">
             {% if product.image %}
                 <img class="product-image" src="{{ product.image.url }}" alt="{{ product.name }}">
             {% else %}
                 <img class="product-image" src="{% static 'images/no-image.png' %}" alt="تصویر موجود نیست">
             {% endif %}
             <p class="product-category">{{ product.category }}</p>
-            <h2>{{ product.name }}</h2>
+            <h2><a href="{% url 'store:product_detail' product.pk %}">{{ product.name }}</a></h2>
             <p>{{ product.description|truncatewords:15 }}</p>
             <p class="product-price">{{ product.price }} تومان</p>
-            <p>{% if product.is_available %}موجود{% else %}ناموجود{% endif %}</p>
+            <p class="availability">{% if product.is_available %}● موجود{% else %}○ ناموجود{% endif %}</p>
         {% include 'store/add_to_cart.html' %}
         {% include 'store/like_button.html' %}
             <a class="product-link" href="{% url 'store:product_detail' product.pk %}">جزئیات محصول</a>

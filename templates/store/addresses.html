@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}آدرس‌های من | {{ site_settings.name }}{% endblock %}
+{% block content %}
+<div class="products-container">
+<span class="eyebrow">دفترچه آدرس شخصی</span><h1>آدرس‌های من</h1>
+<div class="address-layout"><section>
+{% for address in addresses %}<article class="product-card cart-row">
+<h2>{{ address.title }}</h2><p>{{ address.recipient }} — {{ address.phone }}</p><p>{{ address.address }}</p><p>کد پستی: {{ address.postal_code }}</p>
+<a class="text-link" href="{% url 'store:edit_address' address.pk %}">ویرایش</a>
+<form class="cart-form" method="post" action="{% url 'store:delete_address' address.pk %}">{% csrf_token %}<button class="remove-button" type="submit">حذف آدرس ×</button></form>
+</article>{% empty %}<p>هنوز آدرسی ذخیره نشده است.</p>{% endfor %}
+<p><a class="product-link" href="{% url 'store:checkout_address' %}">بازگشت به انتخاب آدرس ←</a></p>
+</section><section class="product-card"><h2>{% if editing %}ویرایش آدرس{% else %}آدرس جدید{% endif %}</h2>
+<form method="post">{% csrf_token %}{{ form.non_field_errors }}{% for field in form %}<div class="form-group">{{ field.label_tag }}{{ field }}{{ field.errors }}</div>{% endfor %}<button class="product-link" type="submit">ذخیره آدرس</button></form>
+{% if editing %}<p><a href="{% url 'store:addresses' %}">لغو ویرایش / افزودن آدرس جدید</a></p>{% endif %}
+</section></div></div>
+{% endblock %}

@@ -61,6 +61,21 @@ class ProductLike(models.Model):
 
 
 class Order(models.Model):
+    class Status(models.TextChoices):
+        REGISTERED = 'registered', 'ثبت‌شده'
+        PROCESSING = 'processing', 'در حال آماده‌سازی'
+        SHIPPED = 'shipped', 'ارسال‌شده'
+        DELIVERED = 'delivered', 'تحویل‌شده'
+        CANCELLED = 'cancelled', 'لغوشده'
+
+    class Delivery(models.TextChoices):
+        PICKUP = 'pickup', 'دریافت حضوری'
+        POST = 'post', 'ارسال با پست'
+        COURIER = 'courier', 'ارسال با پیک'
+
+    delivery_method = models.CharField('روش دریافت', max_length=12, choices=Delivery.choices, default=Delivery.POST)
+    payment_is_demo = models.BooleanField('پرداخت شبیه‌سازی‌شده', default=False, editable=False)
+    status = models.CharField('وضعیت سفارش', max_length=20, choices=Status.choices, default=Status.REGISTERED)
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='orders')
     recipient = models.CharField('نام گیرنده', max_length=150)
     phone = models.CharField('شماره تماس', max_length=11)
@@ -86,6 +101,7 @@ class Order(models.Model):
         ordering = ['-created_at', '-id']
         verbose_name = 'سفارش'
         verbose_name_plural = 'سفارش‌ها'
+        constraints = [models.CheckConstraint(condition=models.Q(status__in=['registered', 'processing', 'shipped', 'delivered', 'cancelled']), name='valid_order_status'), models.CheckConstraint(condition=models.Q(delivery_method__in=['pickup', 'post', 'courier']), name='valid_delivery_method')]
 
 
 class OrderDetail(models.Model):
@@ -107,3 +123,20 @@ class OrderDetail(models.Model):
             models.CheckConstraint(condition=models.Q(quantity__gte=1), name='order_quantity_positive'),
             models.UniqueConstraint(fields=['order', 'product'], name='unique_order_product'),
         ]
+
+
+class Address(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='addresses')
+    title = models.CharField('عنوان آدرس', max_length=60)
+    recipient = models.CharField('نام گیرنده', max_length=150)
+    phone = models.CharField('شماره موبایل', max_length=11)
+    address = models.TextField('آدرس کامل')
+    postal_code = models.CharField('کد پستی', max_length=10)
+
+    def __str__(self):
+        return f'{self.title} — {self.recipient}'
+
+    class Meta:
+        ordering = ['id']
+        verbose_name = 'آدرس'
+        verbose_name_plural = 'آدرس‌ها'

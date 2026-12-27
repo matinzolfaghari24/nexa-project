@@ -5,7 +5,10 @@
 {% for order in orders %}
 <article class="product-card cart-row">
     <h2>سفارش {{ order.pk }}</h2>
+    <p><span class="status-badge status-{{ order.status }}">{{ order.get_status_display }}</span></p>
     <p>زمان ثبت: {{ order.created_at|date:"Y/m/d H:i" }}</p>
+    <p>روش دریافت: {{ order.get_delivery_method_display }}</p>
+    {% if order.payment_is_demo %}<p class="demo-badge">پرداخت شبیه‌سازی‌شده</p>{% endif %}
     <p>جمع: {{ order.total_price }} تومان</p>
     <p>{% if order.is_paid %}پرداخت‌شده{% else %}پرداخت‌نشده{% endif %}</p>
     <a class="product-link" href="{% url 'store:order_detail' order.pk %}">{% if order.is_paid %}مشاهده فاکتور{% else %}مشاهده پیش‌فاکتور{% endif %}</a>

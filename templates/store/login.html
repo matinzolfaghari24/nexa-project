@@ -6,7 +6,7 @@
 
 <div class="page-container">
 
-    <mdui-card class="page-card" variant="elevated">
+    <section class="page-card">
 
         <h1 class="page-title">ورود به حساب کاربری</h1>
 
@@ -15,24 +15,20 @@
             {% csrf_token %}
 
             <div class="form-group">
-                <label>نام کاربری</label>
-                <input type="text" name="username" required>
+                <label for="login-username">نام کاربری</label>
+                <input type="text" id="login-username" name="username" required>
             </div>
 
             <div class="form-group">
-                <label>رمز عبور</label>
-                <input type="password" name="password" required>
+                <label for="login-password">رمز عبور</label>
+                <input type="password" id="login-password" name="password" required>
             </div>
 
-            {% if messages %}
-                {% for message in messages %}
-                    <p class="form-error">{{ message }}</p>
-                {% endfor %}
-            {% endif %}
 
-            <mdui-button type="submit" variant="filled" class="form-button">
+
+            <button type="submit" class="product-link form-button">
                 ورود
-            </mdui-button>
+            </button>
 
         </form>
 
@@ -41,7 +37,7 @@
             <a href="{% url 'store:register' %}">ثبت‌نام کنید</a>
         </p>
 
-    </mdui-card>
+    </section>
 
 </div>
 

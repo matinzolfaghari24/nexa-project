@@ -3,9 +3,13 @@
 {% block content %}
 <div class="products-container"><article class="product-card">
     <h1>{% if order.is_paid %}فاکتور{% else %}پیش‌فاکتور{% endif %} سفارش {{ order.pk }}</h1>
+    <p><span class="status-badge status-{{ order.status }}">{{ order.get_status_display }}</span></p>
     <p>زمان ثبت: {{ order.created_at|date:"Y/m/d H:i" }}</p>
     {% if order.is_paid %}<p>پرداخت‌شده — زمان تأیید پرداخت: {{ order.paid_at|date:"Y/m/d H:i" }}</p>
-    {% else %}<p>پرداخت‌نشده — این پیش‌فاکتور به معنی پرداخت نیست. تأیید پرداخت توسط مدیر انجام می‌شود.</p>{% endif %}
+    {% else %}<p>پرداخت‌نشده — این پیش‌فاکتور به معنی پرداخت نیست. امکان پرداخت آزمایشی یا تأیید دریافت وجه توسط مدیر وجود دارد.</p>{% endif %}
+    <p>روش دریافت: {{ order.get_delivery_method_display }}</p>
+    {% if order.payment_is_demo %}<p class="demo-badge">این فاکتور با پرداخت شبیه‌سازی‌شده صادر شده؛ وجه واقعی دریافت نشده است.</p>{% endif %}
+    {% if not order.is_paid and order.status != 'cancelled' %}<p><a class="product-link" href="{% url 'store:payment' order.pk %}">پرداخت آزمایشی / تلاش مجدد</a></p>{% endif %}
     <p>گیرنده: {{ order.recipient }} — تماس: {{ order.phone }} — کد پستی: {{ order.postal_code }}</p>
     <p>آدرس: {{ order.address }}</p>
     <div class="order-table-wrapper"><table class="order-table">
