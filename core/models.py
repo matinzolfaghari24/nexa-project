@@ -46,3 +46,35 @@ class Profile(models.Model):
     class Meta:
         verbose_name = 'پروفایل کاربر'
         verbose_name_plural = 'پروفایل کاربران'
+
+
+class PhoneIdentity(models.Model):
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='phone_identity')
+    phone = models.CharField('شماره تأییدشده', max_length=11, unique=True)
+    verified_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'شماره تأییدشده'
+        verbose_name_plural = 'شماره‌های تأییدشده'
+
+
+class OTPChallenge(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    phone = models.CharField(max_length=11, db_index=True)
+    purpose = models.CharField(max_length=10, choices=[('login', 'ورود'), ('link', 'اتصال شماره')])
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.CASCADE)
+    browser_id = models.UUIDField()
+    code_hash = models.CharField(max_length=128)
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField()
+    resend_at = models.DateTimeField()
+    attempts = models.PositiveSmallIntegerField(default=0)
+    consumed_at = models.DateTimeField(null=True, blank=True)
+    sent = models.BooleanField(default=False)
+
+
+class OTPThrottle(models.Model):
+    key = models.CharField(max_length=100, unique=True)
+    window_start = models.DateTimeField()
+    count = models.PositiveIntegerField(default=0)
+    last_sent_at = models.DateTimeField(null=True, blank=True)
