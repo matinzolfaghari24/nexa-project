@@ -32,3 +32,19 @@ class ProfileAdmin(admin.ModelAdmin):
 
     def has_delete_permission(self, request, obj=None):
         return False
+
+
+from .models import PhoneIdentity
+
+
+@admin.register(PhoneIdentity)
+class PhoneIdentityAdmin(admin.ModelAdmin):
+    list_display = ['user', 'phone', 'verified_at']
+    readonly_fields = ['user', 'phone', 'verified_at']
+    search_fields = ['phone', 'user__username']
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False

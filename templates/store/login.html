@@ -10,6 +10,7 @@
 
         <h1 class="page-title">ورود به حساب کاربری</h1>
 
+        <p><a class="product-link form-button" href="{% url 'core:otp' %}?next={{ request.GET.next|urlencode }}">ورود با کد پیامکی</a></p>
         <form method="post">
 
             {% csrf_token %}

@@ -21,7 +21,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 
 
-SECRET_KEY = 'django-insecure-o_11#5(u3gal23z%4dawfj61l7z165z7%c(e$**6-=fg1q(=dx'
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', 'django-insecure-o_11#5(u3gal23z%4dawfj61l7z165z7%c(e$**6-=fg1q(=dx')
 
 
 DEBUG = True
@@ -138,3 +138,12 @@ MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
 DEFAULT_AUTO_FIELD = "django.db.models.AutoField"
+
+SMS_IR_API_KEY = os.environ.get('SMS_IR_API_KEY', '')
+SMS_IR_TEMPLATE_ID = os.environ.get('SMS_IR_TEMPLATE_ID', '')
+SMS_IR_CODE_PARAMETER = os.environ.get('SMS_IR_CODE_PARAMETER', 'CODE')
+OTP_EXPIRY_SECONDS = 120
+OTP_RESEND_SECONDS = 60
+OTP_MAX_ATTEMPTS = 5
+OTP_PHONE_HOURLY_LIMIT = 5
+OTP_IP_HOURLY_LIMIT = 20

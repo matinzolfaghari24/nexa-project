@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{% if link_mode %}تأیید شماره موبایل{% else %}ورود پیامکی{% endif %} | {{ site_settings.name }}{% endblock %}
+{% block content %}
+<div class="page-container"><section class="product-card otp-panel" data-otp
+    data-send="{% url 'core:otp_send' %}" data-verify="{% url 'core:otp_verify' %}"
+    data-status="{% url 'core:otp_status' %}" data-change="{% url 'core:otp_change' %}">
+    <span class="eyebrow">{% if link_mode %}امنیت حساب{% else %}ورود یا ثبت‌نام{% endif %}</span>
+    <h1>{% if link_mode %}تأیید شماره موبایل{% else %}ورود با شماره موبایل{% endif %}</h1>
+    <form data-otp-phone {% if otp_state.stage == 'code' %}hidden{% endif %}>
+        {% csrf_token %}<div class="form-group"><label for="otp-phone">شماره موبایل</label><input id="otp-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="09123456789" maxlength="20" required dir="ltr"></div>
+        <button class="product-link form-button" type="submit">دریافت کد تأیید</button>
+    </form>
+    <div data-otp-code-area {% if otp_state.stage != 'code' %}hidden{% endif %}>
+        <p>کد ارسال‌شده به <b data-otp-number dir="ltr">{{ otp_state.phone }}</b> را وارد کنید.</p>
+        <form data-otp-code>{% csrf_token %}<div class="form-group"><label for="otp-code">کد شش‌رقمی</label><input id="otp-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required dir="ltr"></div><button class="product-link form-button" type="submit">تأیید و ادامه</button></form>
+        <p class="otp-expiry" data-otp-expiry></p>
+        <button type="button" class="text-button" data-otp-resend disabled>ارسال مجدد</button>
+        <button type="button" class="text-button" data-otp-change>اصلاح شماره</button>
+    </div>
+    <p class="inline-status" data-otp-message role="status" aria-live="polite"></p>
+    <p class="otp-help">{% if link_mode %}شماره فقط بعد از تأیید به همین حساب متصل می‌شود.{% else %}اگر قبلاً با رمز وارد می‌شدید، ابتدا در پروفایل همان حساب شماره را تأیید کنید تا حساب جداگانه ساخته نشود.{% endif %}</p>
+    <a class="text-link" href="{% url 'store:login' %}">بازگشت به ورود با رمز</a>
+    <noscript><p class="form-error">برای ورود پیامکی جاوااسکریپت لازم است؛ می‌توانید از ورود با رمز استفاده کنید.</p></noscript>
+</section></div>
+{{ otp_state|json_script:'otp-initial-state' }}
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/otp.js' %}" defer></script>{% endblock %}

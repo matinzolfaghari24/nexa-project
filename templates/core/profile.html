@@ -5,6 +5,7 @@
     <section class="product-card">
         <h1>پروفایل من</h1>
         <p>نام کاربری: {{ user.username }}</p>
+        {% if user.phone_identity %}<p>شماره تأییدشده: {{ user.phone_identity.phone }}</p>{% else %}<p><a class="product-link" href="{% url 'core:otp' %}?mode=link">اتصال شماره موبایل به حساب</a></p>{% endif %}
         {% if profile.avatar %}
             <img class="profile-photo" src="{{ profile.avatar.url }}" alt="عکس پروفایل {{ user.username }}">
         {% else %}
